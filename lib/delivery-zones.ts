@@ -37,10 +37,10 @@ export const STORE_LOCATION = {
 // The one cut-off. At or under this many km of road distance from the store the
 // order goes by local courier; beyond it, by transport.
 //
-// The number comes from what a bike rider actually covers: Rs 92 to 5 km and
-// Rs 192 to 8 km, with no rider quote past 8 km (checked 1 Jan 2027). Beyond
-// that, Delhivery's flat rate is cheaper than any rider trip.
-export const LOCAL_DELIVERY_MAX_KM = 8
+// 15 km keeps the whole of Ahmedabad city on Rapido or Porter, which is the
+// delivery rule the store runs on: Ahmedabad and Gandhinagar by local courier,
+// the rest of Gujarat and India by transport.
+export const LOCAL_DELIVERY_MAX_KM = 15
 
 // Road distance in km from the store to each pincode it can reach. Pincodes
 // missing here are further than the table covers, so they are transport.
