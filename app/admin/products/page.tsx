@@ -90,7 +90,7 @@ export default function AdminProductsPage() {
     adminFetch<Product[]>(PRODUCTS_URL, force)
       .then((data) => {
         if (Array.isArray(data)) setProducts(data)
-        else throw new Error(data?.error || "Invalid response")
+        else throw new Error("Invalid response")
       })
       .catch((err) => {
         console.error(err)
