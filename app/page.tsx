@@ -445,26 +445,25 @@ export default function LandingPage() {
 
       {/* ─── SECTION 8: FOOTER ─── */}
       <footer className="border-t border-border bg-card">
-        <div className="mx-auto max-w-6xl px-4 py-12 md:py-16">
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mx-auto max-w-6xl px-4 py-6 md:py-8">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-4 md:gap-8">
             {/* Brand */}
-            <div>
-              <div className="mb-4 flex items-center gap-2">
-                <Image src="/tbs-leaf-mark.png" alt="The Betel Store" width={32} height={32} className="h-8 w-8 rounded-lg object-contain" />
-                <span className="font-[family-name:var(--font-heading)] text-lg font-bold text-foreground">
+            <div className="col-span-2 md:col-span-1">
+              <div className="flex items-center gap-2">
+                <Image src="/tbs-leaf-mark.png" alt="The Betel Store" width={28} height={28} className="h-7 w-7 object-contain" />
+                <span className="font-[family-name:var(--font-heading)] text-base font-bold text-foreground">
                   The Betel Store
                 </span>
               </div>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                India&apos;s trusted B2B marketplace for premium betel leaves.
-                Real-time mandi rates, transparent pricing, delivery timing confirmed for each order.
+              <p className="mt-1.5 text-[13px] leading-snug text-muted-foreground">
+                Premium betel leaves at wholesale prices.
               </p>
             </div>
 
             {/* Quick Links */}
             <div>
-              <h3 className="mb-4 text-sm font-semibold text-foreground">Quick Links</h3>
-              <ul className="space-y-2">
+              <h3 className="mb-1.5 text-[13px] font-semibold text-foreground">Quick Links</h3>
+              <ul className="space-y-1">
                 {[
                   { href: "/", label: "Home" },
                   { href: "/shop", label: "Shop All" },
@@ -476,7 +475,7 @@ export default function LandingPage() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                      className="text-[13px] leading-tight text-muted-foreground transition-colors hover:text-foreground"
                     >
                       {link.label}
                     </Link>
@@ -485,46 +484,49 @@ export default function LandingPage() {
               </ul>
             </div>
 
-            {/* Contact */}
-            <div>
-              <h3 className="mb-4 text-sm font-semibold text-foreground">Contact</h3>
-              <ul className="space-y-3">
-                <li>
-                  <a href={`tel:${settings.phone.replace(/\s/g, '')}`} className="flex items-start gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">
-                    <Phone className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                    {settings.phone}
-                  </a>
-                </li>
-                <li>
-                  <a href={`mailto:${settings.email}`} className="flex items-start gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">
-                    <Mail className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                    {settings.email}
-                  </a>
-                </li>
-                <li className="flex items-start gap-2 text-sm text-muted-foreground">
-                  <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                  {settings.address}
-                </li>
-              </ul>
-            </div>
+            {/* Contact, with hours folded in */}
+            <div className="md:col-span-2">
+              <div className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2 md:grid-cols-2">
+                <div>
+                  <h3 className="mb-1.5 text-[13px] font-semibold text-foreground">Contact</h3>
+                  <ul className="space-y-1">
+                    <li>
+                      <a href={`tel:${settings.phone.replace(/\s/g, '')}`} className="flex items-center gap-1.5 text-[13px] leading-tight text-muted-foreground transition-colors hover:text-foreground">
+                        <Phone className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+                        {settings.phone}
+                      </a>
+                    </li>
+                    <li>
+                      <a href={`mailto:${settings.email}`} className="flex items-center gap-1.5 text-[13px] leading-tight text-muted-foreground transition-colors hover:text-foreground">
+                        <Mail className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+                        {settings.email}
+                      </a>
+                    </li>
+                    <li className="flex items-start gap-1.5 text-[13px] leading-tight text-muted-foreground">
+                      <Building2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+                      {settings.address}
+                    </li>
+                  </ul>
+                </div>
 
-            {/* Business Hours */}
-            <div>
-              <h3 className="mb-4 text-sm font-semibold text-foreground">Business Hours</h3>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-primary" />
-                  {settings.business_hours_weekday}
-                </li>
-                <li className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-primary" />
-                  {settings.business_hours_weekend}
-                </li>
-              </ul>
+                <div>
+                  <h3 className="mb-1.5 text-[13px] font-semibold text-foreground">Business Hours</h3>
+                  <ul className="space-y-1 text-[13px] leading-tight text-muted-foreground">
+                    <li className="flex items-center gap-1.5">
+                      <Clock className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+                      {settings.business_hours_weekday}
+                    </li>
+                    <li className="flex items-center gap-1.5">
+                      <Clock className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+                      {settings.business_hours_weekend}
+                    </li>
+                  </ul>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div className="mt-10 border-t border-border pt-6 text-center text-xs text-muted-foreground">
+          <div className="mt-4 border-t border-border pt-3 text-center text-[11px] text-muted-foreground">
             &copy; {new Date().getFullYear()} The Betel Store. All rights reserved.
           </div>
         </div>
