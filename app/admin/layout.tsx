@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { LayoutDashboard, Package, ClipboardList, TrendingUp, ArrowLeft, Leaf, Settings } from "lucide-react"
+import { LayoutDashboard, Package, ClipboardList, TrendingUp, ArrowLeft, Leaf, Settings, Users, Inbox } from "lucide-react"
 import {
   Sidebar,
   SidebarContent,
@@ -24,6 +24,8 @@ const sidebarItems = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/products", label: "Products", icon: Package },
   { href: "/admin/orders", label: "Orders", icon: ClipboardList },
+  { href: "/admin/customers", label: "Customers", icon: Users },
+  { href: "/admin/enquiries", label: "Export Enquiries", icon: Inbox },
   { href: "/admin/mandi-rates", label: "Mandi Rates", icon: TrendingUp },
   { href: "/admin/site-settings", label: "Settings", icon: Settings },
 ]
@@ -32,6 +34,8 @@ const pageTitles: Record<string, string> = {
   "/admin": "Dashboard",
   "/admin/products": "Products",
   "/admin/orders": "Orders",
+  "/admin/customers": "Customers",
+  "/admin/enquiries": "Export Enquiries",
   "/admin/mandi-rates": "Mandi Rates",
   "/admin/site-settings": "Settings",
 }
