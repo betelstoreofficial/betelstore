@@ -96,7 +96,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         </nav>
       </aside>
 
-      <div className="flex min-h-screen flex-1 flex-col">
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-[var(--adm-line)] bg-white/95 px-3 backdrop-blur md:px-6">
           <span className="adm-title flex-1">{page.label}</span>
           <OrderAlerts />
