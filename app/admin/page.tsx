@@ -131,7 +131,11 @@ function QueueRow({ order, reason }: { order: ActionOrder; reason: string }) {
             {order.customer || "Guest"} · {shortDate(order.created_at)}
           </span>
           <span className="flex shrink-0 items-center gap-1">
-            <span className={reason === "Unpaid" ? "adm-chip adm-chip-new" : "adm-chip adm-chip-packing"}>
+            <span
+              className={
+                reason === "Unpaid" ? "adm-chip adm-chip-new" : reason === "Stuck" ? "adm-chip adm-chip-stuck" : "adm-chip adm-chip-packing"
+              }
+            >
               {reason}
             </span>
             <span className="adm-chip adm-chip-cancelled tabular-nums">{ageLabel(order.created_at)}</span>

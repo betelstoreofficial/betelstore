@@ -52,6 +52,7 @@
 .adm-chip-packing { color: var(--adm-status-packing); background: #eef2fd; }
 .adm-chip-done { color: var(--adm-status-done); background: #edf4ed; }
 .adm-chip-cancelled { color: var(--adm-status-cancelled); background: #f2f3f2; }
+.adm-chip-stuck { color: #b91c1c; background: #fdecec; }
 
 @media (max-width: 767px) {
   .admin-app .adm-main { padding-bottom: 84px; }
