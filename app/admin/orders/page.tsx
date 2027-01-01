@@ -4,7 +4,7 @@ import { orderUnit, orderDivisor, orderRateLabel } from "@/lib/product-units"
 
 
 import { useEffect, useState, useCallback } from "react"
-import { ArrowUpDown, Trash2 } from "lucide-react"
+import { ArrowUpDown, Trash2, User, MapPin, Package, CreditCard, Clock } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -49,6 +49,8 @@ interface OrderCustomer {
   email: string | null
   phone: string | null
   address: string | null
+  business_name?: string | null
+  gst_number?: string | null
 }
 
 interface OrderItem {
@@ -74,6 +76,8 @@ interface Order {
   delivery_pincode?: string | null
   delivery_phone?: string | null
   created_at: string
+  updated_at?: string | null
+  razorpay_payment_id?: string | null
   customer: OrderCustomer | null
   order_items?: OrderItem[]
 }
@@ -104,8 +108,35 @@ function paymentColor(status: string) {
   }
 }
 
-function sortOrders(orders: Order[], key: SortKey, dir: SortDir): Order[] {
-  return [...orders].sort((a, b) => {
+const inr = (value?: number | null) =>
+  `\u20B9${(value ?? 0).toLocaleString("en-IN")}`
+
+/** order_items rows carry no pricing_unit, so fall back to the product name. */
+function itemUnitLabel(item: OrderItem) {
+  if (item.pricing_unit) return orderUnit(item)
+  return /calcutta/i.test(item.product_name) ? "bharti" : "leaves"
+}
+
+function itemDivisorFor(item: OrderItem) {
+  if (item.pricing_unit) return orderDivisor(item)
+  return /calcutta/i.test(item.product_name) ? 1 : 100
+}
+
+function itemRateShort(item: OrderItem) {
+  if (item.pricing_unit) return orderRateLabel(item)
+  return /calcutta/i.test(item.product_name) ? "bharti" : "100 leaves"
+}
+
+function itemRateLabel(item: OrderItem) {
+  if (item.pricing_unit) return `per ${orderRateLabel(item)}`
+  return /calcutta/i.test(item.product_name) ? "per bharti" : "per 100 leaves"
+}
+
+function lineAmount(item: OrderItem) {
+  return (item.quantity * item.price_per_unit) / itemDivisorFor(item)
+}
+
+function sortOrders(orders: Order[], key: SortKey, dir: SortDir): Order[] {  return [...orders].sort((a, b) => {
     let cmp = 0
     switch (key) {
       case "order_number":
@@ -131,6 +162,44 @@ function sortOrders(orders: Order[], key: SortKey, dir: SortDir): Order[] {
     }
     return dir === "asc" ? cmp : -cmp
   })
+}
+
+function GlassCard({
+  icon: Icon,
+  title,
+  badge,
+  children,
+  className = "",
+}: {
+  icon: React.ComponentType<{ className?: string }>
+  title: string
+  badge?: React.ReactNode
+  children: React.ReactNode
+  className?: string
+}) {
+  return (
+    <section
+      className={`rounded-xl border border-white/70 bg-white/70 p-3.5 shadow-sm ring-1 ring-black/[0.04] backdrop-blur-md ${className}`}
+    >
+      <h4 className="mb-2 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+        <Icon className="h-3.5 w-3.5" />
+        {title}
+        {badge}
+      </h4>
+      {children}
+    </section>
+  )
+}
+
+function FieldRow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3 py-1">
+      <dt className="shrink-0 text-[11px] uppercase tracking-wide text-muted-foreground">
+        {label}
+      </dt>
+      <dd className="min-w-0 text-right text-sm break-words">{children}</dd>
+    </div>
+  )
 }
 
 export default function AdminOrdersPage() {
@@ -342,7 +411,7 @@ export default function AdminOrdersPage() {
                     />
                   </TableCell>
                   <TableCell
-                    className="font-medium font-mono text-xs cursor-pointer"
+                    className="max-w-[160px] cursor-pointer whitespace-normal break-all font-mono text-xs font-medium sm:max-w-[220px]"
                     onClick={() => openDetail(order)}
                   >
                     {order.order_number || order.id.slice(0, 8)}
@@ -423,127 +492,228 @@ export default function AdminOrdersPage() {
 
       {/* Order Detail Dialog */}
       <Dialog open={!!selectedOrder} onOpenChange={(open) => !open && setSelectedOrder(null)}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>
-              Order {selectedOrder?.order_number || selectedOrder?.id.slice(0, 8)}
-            </DialogTitle>
+        <DialogContent className="max-h-[92vh] w-[calc(100vw-1.5rem)] gap-0 overflow-y-auto p-0 sm:max-w-2xl lg:max-w-3xl">
+          <DialogHeader className="sticky top-0 z-10 gap-2 border-b bg-background/95 px-4 py-3 backdrop-blur sm:px-5">
+            <div className="pr-8">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                Order
+              </p>
+              <DialogTitle className="break-all font-mono text-base font-semibold leading-snug sm:text-lg">
+                {selectedOrder?.order_number || selectedOrder?.id.slice(0, 8)}
+              </DialogTitle>
+            </div>
+            {selectedOrder && (
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="secondary" className={statusColor(selectedOrder.status)}>
+                  {selectedOrder.status}
+                </Badge>
+                <Badge variant="secondary" className={paymentColor(selectedOrder.payment_status)}>
+                  {selectedOrder.payment_status}
+                </Badge>
+                <span className="text-[11px] text-muted-foreground">
+                  {new Date(selectedOrder.created_at).toLocaleString("en-IN", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </span>
+              </div>
+            )}
           </DialogHeader>
+
           {selectedOrder && (
-            <div className="space-y-4">
-              {/* Customer Info */}
-              <div>
-                <h4 className="text-sm font-semibold text-muted-foreground mb-1">Customer</h4>
-                <p className="text-sm">{selectedOrder.customer?.full_name || "-"}</p>
-                <p className="text-xs text-muted-foreground">{selectedOrder.customer?.email}</p>
-                {selectedOrder.customer?.phone && (
-                  <p className="text-xs text-muted-foreground">{selectedOrder.customer.phone}</p>
-                )}
-              </div>
+            <div className="space-y-4 bg-gradient-to-br from-primary/[0.06] via-background to-secondary/40 px-4 py-4 sm:px-5">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <GlassCard icon={User} title="Customer" className="h-full">
+                  <dl className="divide-y divide-dashed divide-black/5">
+                    <FieldRow label="Name">
+                      <span className="font-medium">
+                        {selectedOrder.customer?.full_name || "Guest checkout"}
+                      </span>
+                    </FieldRow>
+                    {selectedOrder.customer?.business_name && (
+                      <FieldRow label="Business">{selectedOrder.customer.business_name}</FieldRow>
+                    )}
+                    {selectedOrder.customer?.email && (
+                      <FieldRow label="Email">
+                        <a
+                          href={`mailto:${selectedOrder.customer.email}`}
+                          className="break-all text-primary hover:underline"
+                        >
+                          {selectedOrder.customer.email}
+                        </a>
+                      </FieldRow>
+                    )}
+                    {selectedOrder.customer?.phone && (
+                      <FieldRow label="Phone">
+                        <a
+                          href={`tel:${selectedOrder.customer.phone}`}
+                          className="tabular-nums text-muted-foreground hover:text-foreground"
+                        >
+                          {selectedOrder.customer.phone}
+                        </a>
+                      </FieldRow>
+                    )}
+                    {selectedOrder.customer?.gst_number && (
+                      <FieldRow label="GST">{selectedOrder.customer.gst_number}</FieldRow>
+                    )}
+                  </dl>
+                </GlassCard>
 
-              <Separator />
-
-              {/* Delivery - snapshotted on the order; older orders fall back to the profile */}
-              <div>
-                <h4 className="mb-1 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-                  Delivery
-                  {!selectedOrder.delivery_address && selectedOrder.customer?.address && (
-                    <Badge variant="secondary" className="text-[10px]">
-                      From profile
-                    </Badge>
-                  )}
-                </h4>
-                {selectedOrder.delivery_address ? (
-                  <>
-                    <p className="text-sm">{selectedOrder.delivery_address}</p>
+                <GlassCard
+                  icon={MapPin}
+                  title="Delivery"
+                  className="flex h-full flex-col"
+                  badge={
+                    selectedOrder.delivery_address ? (
+                      <Badge variant="secondary" className="text-[10px] normal-case tracking-normal">
+                        Added by customer
+                      </Badge>
+                    ) : selectedOrder.customer?.address ? (
+                      <Badge variant="secondary" className="text-[10px] normal-case tracking-normal">
+                        From profile
+                      </Badge>
+                    ) : null
+                  }
+                >
+                  {selectedOrder.delivery_address || selectedOrder.customer?.address ? (
+                    <div className="flex flex-1 flex-col justify-between gap-2">
+                      <p className="text-sm leading-snug break-words">
+                        {selectedOrder.delivery_address || selectedOrder.customer?.address}
+                      </p>
+                      <dl className="divide-y divide-dashed divide-black/5">
+                        {selectedOrder.delivery_address && selectedOrder.delivery_city && (
+                          <FieldRow label="City">{selectedOrder.delivery_city}</FieldRow>
+                        )}
+                        {selectedOrder.delivery_address && selectedOrder.delivery_pincode && (
+                          <FieldRow label="Pincode">{selectedOrder.delivery_pincode}</FieldRow>
+                        )}
+                        {(selectedOrder.delivery_phone || selectedOrder.customer?.phone) && (
+                          <FieldRow label="Phone">
+                            <a
+                              href={`tel:${selectedOrder.delivery_phone || selectedOrder.customer?.phone}`}
+                              className="tabular-nums text-muted-foreground hover:text-foreground"
+                            >
+                              {selectedOrder.delivery_phone || selectedOrder.customer?.phone}
+                            </a>
+                          </FieldRow>
+                        )}
+                      </dl>
+                    </div>
+                  ) : (
                     <p className="text-sm text-muted-foreground">
-                      {[selectedOrder.delivery_city, selectedOrder.delivery_pincode].filter(Boolean).join(", ")}
+                      No delivery address on this order or on the customer profile.
                     </p>
-                    {selectedOrder.delivery_phone && (
-                      <p className="text-xs text-muted-foreground">{selectedOrder.delivery_phone}</p>
-                    )}
-                  </>
-                ) : selectedOrder.customer?.address ? (
-                  <>
-                    <p className="text-sm">{selectedOrder.customer.address}</p>
-                    {selectedOrder.customer.phone && (
-                      <p className="text-xs text-muted-foreground">{selectedOrder.customer.phone}</p>
-                    )}
-                  </>
-                ) : (
-                  <p className="text-sm text-muted-foreground">
-                    No delivery address on this order or on the customer profile.
-                  </p>
-                )}
+                  )}
+                </GlassCard>
               </div>
-
-              <Separator />
 
               {/* Items */}
-              <div>
-                <h4 className="text-sm font-semibold text-muted-foreground mb-2">Items</h4>
+              <GlassCard
+                icon={Package}
+                title={`Items (${(selectedOrder.order_items ?? selectedOrder.items ?? []).length})`}
+              >
                 {detailLoading ? (
-                  <Skeleton className="h-16 w-full" />
+                  <Skeleton className="h-20 w-full" />
+                ) : (selectedOrder.order_items ?? selectedOrder.items ?? []).length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    No line items recorded on this order.
+                  </p>
                 ) : (
-                  <div className="space-y-2">
+                  <div className="divide-y divide-dashed divide-black/5">
+                    <div className="hidden grid-cols-[1fr_84px_128px_92px] gap-2 pb-1.5 text-[10px] uppercase tracking-wide text-muted-foreground sm:grid">
+                      <span>Product</span>
+                      <span className="text-right">Qty</span>
+                      <span className="text-right">Rate</span>
+                      <span className="text-right">Amount</span>
+                    </div>
                     {(selectedOrder.order_items ?? selectedOrder.items ?? []).map((item, i) => (
-                      <div key={i} className="flex items-center justify-between text-sm">
-                        <div>
-                          <span className="font-medium">{item.product_name}</span>
-                          <span className="ml-2 text-muted-foreground">
-                            {item.quantity.toLocaleString("en-IN")} {orderUnit(item)} @ {"\u20B9"}{item.price_per_unit}/{orderRateLabel(item)}
-                          </span>
-                          {item.is_bulk && (
-                            <Badge variant="secondary" className="ml-2 text-[10px]">Bulk</Badge>
-                          )}
+                      <div
+                        key={i}
+                        className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-0.5 py-1.5 sm:grid-cols-[1fr_84px_128px_92px]"
+                      >
+                        <div className="min-w-0">
+                          <p className="flex flex-wrap items-center gap-1.5 text-sm font-medium break-words">
+                            {item.product_name}
+                            {item.is_bulk && (
+                              <Badge variant="secondary" className="text-[10px]">
+                                Bulk
+                              </Badge>
+                            )}
+                          </p>
+                          <p className="text-xs tabular-nums text-muted-foreground sm:hidden">
+                            {item.quantity.toLocaleString("en-IN")} {itemUnitLabel(item)} ·{" "}
+                            {"\u20B9"}
+                            {item.price_per_unit.toLocaleString("en-IN")} / {itemRateShort(item)}
+                          </p>
                         </div>
-                        <span className="font-medium">
-                          {"\u20B9"}{((item.quantity * item.price_per_unit) / orderDivisor(item)).toLocaleString("en-IN")}
+                        <span className="hidden text-right text-sm tabular-nums text-muted-foreground sm:block">
+                          {item.quantity.toLocaleString("en-IN")} {itemUnitLabel(item)}
+                        </span>
+                        <span className="hidden text-right text-sm tabular-nums text-muted-foreground sm:block">
+                          {"\u20B9"}
+                          {item.price_per_unit.toLocaleString("en-IN")} / {itemRateShort(item)}
+                        </span>
+                        <span className="text-right text-sm font-semibold tabular-nums">
+                          {inr(lineAmount(item))}
                         </span>
                       </div>
                     ))}
                   </div>
                 )}
-              </div>
-
-              <Separator />
+              </GlassCard>
 
               {/* Totals */}
-              <div className="space-y-1 text-sm">
+              <section className="ml-auto w-full space-y-1 text-sm sm:max-w-xs">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Subtotal</span>
-                  <span>{"\u20B9"}{selectedOrder.subtotal?.toLocaleString("en-IN")}</span>
+                  <span className="tabular-nums">{inr(selectedOrder.subtotal)}</span>
                 </div>
                 {selectedOrder.discount > 0 && (
                   <div className="flex justify-between text-green-600">
                     <span>Discount</span>
-                    <span>-{"\u20B9"}{selectedOrder.discount?.toLocaleString("en-IN")}</span>
+                    <span className="tabular-nums">-{inr(selectedOrder.discount)}</span>
                   </div>
                 )}
-                <div className="flex justify-between font-bold">
+                <div className="flex justify-between border-t pt-1 text-base font-bold">
                   <span>Total</span>
-                  <span>{"\u20B9"}{selectedOrder.total?.toLocaleString("en-IN")}</span>
+                  <span className="tabular-nums">{inr(selectedOrder.total)}</span>
                 </div>
-              </div>
+              </section>
 
-              <Separator />
-
-              {/* Status + Payment */}
-              <div className="flex items-center gap-4">
-                <div className="flex-1">
-                  <h4 className="mb-1 text-xs font-semibold text-muted-foreground">Payment</h4>
-                  <Badge variant="secondary" className={paymentColor(selectedOrder.payment_status)}>
+              {/* Payment and status */}
+              <section className="grid gap-3 rounded-lg border p-3 sm:grid-cols-2">
+                <div className="min-w-0">
+                  <h4 className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    <CreditCard className="h-3.5 w-3.5" /> Payment
+                  </h4>
+                  <Badge
+                    variant="secondary"
+                    className={paymentColor(selectedOrder.payment_status)}
+                  >
                     {selectedOrder.payment_status}
                   </Badge>
+                  {selectedOrder.razorpay_payment_id && (
+                    <p
+                      className="mt-1 break-all font-mono text-[11px] leading-tight text-muted-foreground"
+                      title={selectedOrder.razorpay_payment_id}
+                    >
+                      {selectedOrder.razorpay_payment_id}
+                    </p>
+                  )}
                 </div>
-                <div className="flex-1">
-                  <h4 className="mb-1 text-xs font-semibold text-muted-foreground">Update Status</h4>
+                <div>
+                  <h4 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    Order status
+                  </h4>
                   <Select
                     value={selectedOrder.status}
                     onValueChange={updateStatus}
                     disabled={updatingStatus}
                   >
-                    <SelectTrigger className="h-8">
+                    <SelectTrigger className="h-9 w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -555,32 +725,48 @@ export default function AdminOrdersPage() {
                     </SelectContent>
                   </Select>
                 </div>
-              </div>
+              </section>
 
-              <div className="flex items-center justify-between">
-                <p className="text-xs text-muted-foreground">
-                  Ordered on{" "}
-                  {new Date(selectedOrder.created_at).toLocaleDateString("en-IN", {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </p>
+              {/* Timestamps and delete */}
+              <section className="flex flex-wrap items-center justify-between gap-2">
+                <div className="space-y-0.5 text-[11px] text-muted-foreground">
+                  <p className="flex items-center gap-1">
+                    <Clock className="h-3 w-3" /> Placed{" "}
+                    {new Date(selectedOrder.created_at).toLocaleString("en-IN", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </p>
+                  {selectedOrder.updated_at && (
+                    <p className="pl-4">
+                      Updated{" "}
+                      {new Date(selectedOrder.updated_at).toLocaleString("en-IN", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </p>
+                  )}
+                </div>
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                   onClick={() => {
+                    const id = selectedOrder.id
                     setSelectedOrder(null)
-                    setDeleteConfirm([selectedOrder.id])
+                    setDeleteConfirm([id])
                   }}
                 >
                   <Trash2 className="mr-1 h-4 w-4" />
                   Delete
                 </Button>
-              </div>
+              </section>
             </div>
           )}
         </DialogContent>
