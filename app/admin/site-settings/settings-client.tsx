@@ -27,7 +27,7 @@ export default function SettingsClient({ initialSettings }: { initialSettings: A
   const SETTINGS_URL = "/api/admin/site-settings"
   const [settings, setSettings] = useState<SiteSettings | null>(() => {
     seedAdmin(SETTINGS_URL, initialSettings)
-    return initialSettings
+    return initialSettings as unknown as SiteSettings | null
   })
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)

@@ -122,7 +122,7 @@ export default function CustomersClient({ initialCustomers }: { initialCustomers
   const CUSTOMERS_URL = "/api/admin/customers"
   const [customers, setCustomers] = useState<CustomerRow[]>(() => {
     seedAdmin(CUSTOMERS_URL, initialCustomers)
-    return initialCustomers
+    return initialCustomers as unknown as CustomerRow[]
   })
   const [loading, setLoading] = useState(false)
   const [query, setQuery] = useState("")

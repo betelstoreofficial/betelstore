@@ -76,7 +76,7 @@ export default function ProductsClient({ initialProducts }: { initialProducts: A
   const PRODUCTS_URL = "/api/admin/products"
   const [products, setProducts] = useState<Product[]>(() => {
     seedAdmin(PRODUCTS_URL, initialProducts)
-    return initialProducts
+    return initialProducts as unknown as Product[]
   })
   const [loading, setLoading] = useState(false)
   const [dialogOpen, setDialogOpen] = useState(false)

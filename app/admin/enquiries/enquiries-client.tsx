@@ -110,7 +110,7 @@ export default function EnquiriesClient({ initialEnquiries }: { initialEnquiries
   const ENQUIRIES_URL = "/api/admin/enquiries"
   const [enquiries, setEnquiries] = useState<Enquiry[]>(() => {
     seedAdmin(ENQUIRIES_URL, initialEnquiries)
-    return initialEnquiries
+    return initialEnquiries as unknown as Enquiry[]
   })
   const [loading, setLoading] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
