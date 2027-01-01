@@ -10,7 +10,7 @@ import {
 
 
 import { useEffect, useState, useCallback } from "react"
-import { ArrowUpDown, Trash2, User, MapPin, Package, CreditCard, Clock } from "lucide-react"
+import { ArrowUpDown, Trash2, User, MapPin, Package, CreditCard, Clock, X } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -94,6 +94,7 @@ type SortKey = "order_number" | "customer" | "created_at" | "total" | "status" |
 type SortDir = "asc" | "desc"
 
 const statusOptions = ["all", "pending", "processing", "shipped", "delivered", "cancelled"]
+const paymentOptions = ["all", "pending", "paid", "failed"]
 const orderStatuses = ["pending", "processing", "shipped", "delivered", "cancelled"]
 
 function statusColor(status: string) {
@@ -249,6 +250,8 @@ export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
   const [statusFilter, setStatusFilter] = useState("all")
+  const [paymentFilter, setPaymentFilter] = useState("all")
+  const [todayOnly, setTodayOnly] = useState(false)
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
   const [detailLoading, setDetailLoading] = useState(false)
   const [updatingStatus, setUpdatingStatus] = useState(false)
@@ -275,7 +278,26 @@ export default function AdminOrdersPage() {
 
   useEffect(() => { fetchOrders() }, [fetchOrders])
 
+  // Dashboard blocks link here with a filter already applied, e.g.
+  // /admin/orders?status=processing or ?payment=pending&range=today
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const status = params.get("status")
+    if (status && statusOptions.includes(status)) setStatusFilter(status)
+    const payment = params.get("payment")
+    if (payment && paymentOptions.includes(payment)) setPaymentFilter(payment)
+    if (params.get("range") === "today") setTodayOnly(true)
+  }, [])
+
   const sortedOrders = sortOrders(orders, sortKey, sortDir)
+
+  const visibleOrders = sortedOrders.filter((order) => {
+    if (paymentFilter !== "all" && order.payment_status !== paymentFilter) return false
+    if (todayOnly && new Date(order.created_at).toDateString() !== new Date().toDateString()) {
+      return false
+    }
+    return true
+  })
 
   function handleSort(key: SortKey) {
     if (sortKey === key) {
@@ -296,10 +318,10 @@ export default function AdminOrdersPage() {
   }
 
   function toggleSelectAll() {
-    if (selected.size === sortedOrders.length) {
+    if (selected.size === visibleOrders.length) {
       setSelected(new Set())
     } else {
-      setSelected(new Set(sortedOrders.map((o) => o.id)))
+      setSelected(new Set(visibleOrders.map((o) => o.id)))
     }
   }
 
@@ -376,9 +398,9 @@ export default function AdminOrdersPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-[family-name:var(--font-heading)] text-2xl font-bold">Orders</h2>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {selected.size > 0 && (
             <Button
               variant="destructive"
@@ -402,6 +424,24 @@ export default function AdminOrdersPage() {
               ))}
             </SelectContent>
           </Select>
+          <Select value={paymentFilter} onValueChange={setPaymentFilter}>
+            <SelectTrigger className="w-40">
+              <SelectValue placeholder="Filter payment" />
+            </SelectTrigger>
+            <SelectContent>
+              {paymentOptions.map((p) => (
+                <SelectItem key={p} value={p}>
+                  {p === "all" ? "All Payments" : p.charAt(0).toUpperCase() + p.slice(1)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {todayOnly && (
+            <Button variant="secondary" size="sm" onClick={() => setTodayOnly(false)}>
+              Today only
+              <X className="ml-1 h-3.5 w-3.5" />
+            </Button>
+          )}
         </div>
       </div>
 
@@ -411,7 +451,7 @@ export default function AdminOrdersPage() {
             <TableRow>
               <TableHead className="w-10">
                 <Checkbox
-                  checked={sortedOrders.length > 0 && selected.size === sortedOrders.length}
+                  checked={visibleOrders.length > 0 && selected.size === visibleOrders.length}
                   onCheckedChange={toggleSelectAll}
                   aria-label="Select all orders"
                 />
@@ -434,14 +474,14 @@ export default function AdminOrdersPage() {
                   ))}
                 </TableRow>
               ))
-            ) : sortedOrders.length === 0 ? (
+            ) : visibleOrders.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={8} className="text-center text-muted-foreground py-8">
                   No orders found.
                 </TableCell>
               </TableRow>
             ) : (
-              sortedOrders.map((order) => (
+              visibleOrders.map((order) => (
                 <TableRow
                   key={order.id}
                   className={`transition-colors hover:bg-accent/50 ${selected.has(order.id) ? "bg-accent/30" : ""}`}
@@ -797,19 +837,24 @@ export default function AdminOrdersPage() {
                     </p>
                   )}
                 </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                  onClick={() => {
-                    const id = selectedOrder.id
-                    setSelectedOrder(null)
-                    setDeleteConfirm([id])
-                  }}
-                >
-                  <Trash2 className="mr-1 h-4 w-4" />
-                  Delete
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                    onClick={() => {
+                      const id = selectedOrder.id
+                      setSelectedOrder(null)
+                      setDeleteConfirm([id])
+                    }}
+                  >
+                    <Trash2 className="mr-1 h-4 w-4" />
+                    Delete
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={() => setSelectedOrder(null)}>
+                    Close
+                  </Button>
+                </div>
               </section>
             </div>
           )}

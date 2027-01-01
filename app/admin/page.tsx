@@ -5,6 +5,7 @@ import Link from "next/link"
 import {
   AlertCircle,
   ArrowRight,
+  ChevronRight,
   ClipboardList,
   IndianRupee,
   Loader2,
@@ -143,6 +144,7 @@ function TodayCard({
   icon: Icon,
   loading,
   emphasis,
+  href,
 }: {
   label: string
   value: string
@@ -150,24 +152,36 @@ function TodayCard({
   icon: React.ComponentType<{ className?: string }>
   loading: boolean
   emphasis?: boolean
+  href: string
 }) {
   return (
-    <Card className={`gap-2 py-4 ${emphasis ? "border-primary/30 bg-primary/[0.04]" : ""}`}>
-      <CardContent className="px-4">
-        <div className="flex items-start justify-between gap-2">
-          <p className="text-xs font-medium text-muted-foreground">{label}</p>
-          <Icon className="h-4 w-4 shrink-0 text-primary" />
-        </div>
-        {loading ? (
-          <Skeleton className="mt-2 h-7 w-20" />
-        ) : (
-          <p className="mt-1 font-[family-name:var(--font-heading)] text-2xl font-bold tabular-nums">
-            {value}
-          </p>
-        )}
-        {hint && <p className="mt-0.5 text-[11px] leading-tight text-muted-foreground">{hint}</p>}
-      </CardContent>
-    </Card>
+    <Link
+      href={href}
+      aria-label={`${label}: open orders`}
+      className="group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <Card
+        className={`h-full gap-2 py-4 transition-colors group-hover:border-primary/40 group-hover:bg-accent/40 group-active:bg-accent/60 ${emphasis ? "border-primary/30 bg-primary/[0.04]" : ""}`}
+      >
+        <CardContent className="px-4">
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-xs font-medium text-muted-foreground">{label}</p>
+            <Icon className="h-4 w-4 shrink-0 text-primary" />
+          </div>
+          {loading ? (
+            <Skeleton className="mt-2 h-7 w-20" />
+          ) : (
+            <p className="mt-1 font-[family-name:var(--font-heading)] text-2xl font-bold tabular-nums">
+              {value}
+            </p>
+          )}
+          <div className="mt-0.5 flex items-end justify-between gap-2">
+            <p className="text-[11px] leading-tight text-muted-foreground">{hint}</p>
+            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/50 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+          </div>
+        </CardContent>
+      </Card>
+    </Link>
   )
 }
 
@@ -297,6 +311,7 @@ export default function AdminDashboard() {
           value={String(stats?.today.orders ?? 0)}
           icon={ClipboardList}
           loading={loading}
+          href="/admin/orders?range=today"
         />
         <TodayCard
           label="Revenue today"
@@ -304,6 +319,7 @@ export default function AdminDashboard() {
           hint="paid orders only"
           icon={IndianRupee}
           loading={loading}
+          href="/admin/orders?range=today&payment=paid"
         />
         <TodayCard
           label="Payments pending"
@@ -312,6 +328,7 @@ export default function AdminDashboard() {
           icon={Wallet}
           loading={loading}
           emphasis={(stats?.today.pending_payments ?? 0) > 0}
+          href="/admin/orders?payment=pending"
         />
         <TodayCard
           label="Waiting to be packed"
@@ -319,6 +336,7 @@ export default function AdminDashboard() {
           hint="status: processing"
           icon={Package}
           loading={loading}
+          href="/admin/orders?status=processing"
         />
       </div>
 
