@@ -32,13 +32,27 @@ self.addEventListener('push', (event) => {
 
   event.waitUntil(
     (async () => {
-      await self.registration.showNotification(title, options)
+      let shown = false
+      let showError = null
+      try {
+        await self.registration.showNotification(title, options)
+        shown = true
+      } catch (err) {
+        showError = String((err && err.message) || err)
+      }
       try {
         const cache = await caches.open(PUSH_LOG_CACHE)
         await cache.put(
           new Request('/__push-received/' + Date.now()),
           new Response(
-            JSON.stringify({ at: Date.now(), title: title, body: options.body, url: url }),
+            JSON.stringify({
+              at: Date.now(),
+              title: title,
+              body: options.body,
+              url: url,
+              shown: shown,
+              showError: showError,
+            }),
             { headers: { 'content-type': 'application/json' } },
           ),
         )
