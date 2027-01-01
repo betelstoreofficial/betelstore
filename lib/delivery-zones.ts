@@ -37,10 +37,15 @@ export const STORE_LOCATION = {
 // The one cut-off. At or under this many km of road distance from the store the
 // order goes by local courier; beyond it, by transport.
 //
-// 15 km keeps the whole of Ahmedabad city on Rapido or Porter, which is the
+// 18 km keeps the whole of Ahmedabad city on Rapido or Porter, which is the
 // delivery rule the store runs on: Ahmedabad and Gandhinagar by local courier,
-// the rest of Gujarat and India by transport.
-export const LOCAL_DELIVERY_MAX_KM = 15
+// the rest of Gujarat and India by transport. Bopal and Chandkheda, the two
+// city pincodes furthest out, sit at 17.6 and 16.1 km.
+//
+// The edge also takes in Changodar at 17 km. That is accepted: delivery charges
+// are confirmed with the customer after the order, so a wrongly labelled order
+// costs a phone call, not money.
+export const LOCAL_DELIVERY_MAX_KM = 18
 
 // Road distance in km from the store to each pincode it can reach. Pincodes
 // missing here are further than the table covers, so they are transport.
