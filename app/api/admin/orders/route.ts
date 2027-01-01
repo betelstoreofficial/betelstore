@@ -2,48 +2,20 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyAdmin } from '@/lib/admin-api'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { sendOrderStatusUpdateToUser } from '@/lib/email'
+import { getAdminOrders } from '@/lib/admin-orders'
 
 export async function GET(request: NextRequest) {
   const auth = await verifyAdmin()
   if (auth.error) return auth.error
 
-  const supabase = createAdminClient()
-  const { searchParams } = new URL(request.url)
-  const status = searchParams.get('status')
-
-  let query = supabase
-    .from('orders')
-    .select('*')
-    .neq('admin_hidden', true)
-    .order('created_at', { ascending: false })
-
-  if (status && status !== 'all') {
-    query = query.eq('status', status)
+  try {
+    const orders = await getAdminOrders()
+    const status = new URL(request.url).searchParams.get('status')
+    return NextResponse.json(status && status !== 'all' ? orders.filter((o) => o.status === status) : orders)
+  } catch (error) {
+    console.error('Failed to load orders:', error)
+    return NextResponse.json({ error: 'Failed to load orders' }, { status: 500 })
   }
-
-  const { data: orders, error } = await query
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
-  }
-
-  // Fetch profiles for all unique user_ids
-  const userIds = [...new Set((orders ?? []).map((o) => o.user_id))]
-  const { data: profiles } = await supabase
-    .from('profiles')
-    .select('id, full_name, email, phone, address, city')
-    .in('id', userIds)
-
-  const profileMap = new Map(
-    (profiles ?? []).map((p) => [p.id, p]),
-  )
-
-  const enriched = (orders ?? []).map((order) => ({
-    ...order,
-    customer: profileMap.get(order.user_id) ?? null,
-  }))
-
-  return NextResponse.json(enriched)
 }
 
 export async function PATCH(request: NextRequest) {

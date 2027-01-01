@@ -20,6 +20,11 @@ export function peekAdmin<T>(url: string): T | undefined {
   return cache.get(url)?.data as T | undefined
 }
 
+/** Put server-rendered data in the cache so the first client render is already warm. */
+export function seedAdmin<T>(url: string, data: T) {
+  cache.set(url, { data, at: Date.now() })
+}
+
 export function isFresh(url: string) {
   const entry = cache.get(url)
   return !!entry && Date.now() - entry.at < ADMIN_FRESH_MS
