@@ -22,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { quantityRules } from "@/lib/product-units"
 import { grades, tags, type Product, type ProductForm } from "./product-types"
 
 /**
