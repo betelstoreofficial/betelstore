@@ -45,14 +45,13 @@ export function DailyPriceTable() {
             <tr className="border-b border-border">
               <th className="pb-3 text-left font-medium text-muted-foreground" scope="col">Variety</th>
               <th className="pb-3 text-right font-medium text-muted-foreground" scope="col">Today*</th>
-              <th className="hidden pb-3 text-right font-medium text-muted-foreground sm:table-cell" scope="col">Yesterday</th>
               <th className="pb-3 text-right font-medium text-muted-foreground" scope="col">Change</th>
             </tr>
           </thead>
           <tbody>
             {error ? (
               <tr>
-                <td colSpan={4} className="py-8 text-center text-sm text-muted-foreground">
+                <td colSpan={3} className="py-8 text-center text-sm text-muted-foreground">
                   Unable to load rates. Please refresh the page.
                 </td>
               </tr>
@@ -61,7 +60,6 @@ export function DailyPriceTable() {
                 <tr key={i} className="border-b border-border/50 last:border-0">
                   <td className="py-3"><Skeleton className="h-4 w-24" /></td>
                   <td className="py-3 text-right"><Skeleton className="ml-auto h-4 w-16" /></td>
-                  <td className="hidden py-3 text-right sm:table-cell"><Skeleton className="ml-auto h-4 w-16" /></td>
                   <td className="py-3 text-right"><Skeleton className="ml-auto h-4 w-12" /></td>
                 </tr>
               ))
@@ -74,9 +72,6 @@ export function DailyPriceTable() {
                   <td className="py-3 font-medium text-card-foreground">{row.variety}<span className="block text-[11px] font-normal text-muted-foreground">{isCalcutta({ name: row.variety }) ? "per bharti (350-400 leaves)" : "per 100 leaves"}</span></td>
                   <td className="py-3 text-right font-semibold text-card-foreground">
                     {"\u20B9"}{row.today_price.toLocaleString("en-IN")}
-                  </td>
-                  <td className="hidden py-3 text-right text-muted-foreground sm:table-cell">
-                    {"\u20B9"}{row.yesterday_price.toLocaleString("en-IN")}
                   </td>
                   <td className="py-3 text-right">
                     <span
