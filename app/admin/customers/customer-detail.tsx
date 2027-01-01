@@ -8,7 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { Clock, MapPin, Receipt, User } from "lucide-react"
+import { Clock, MapPin, Receipt, ShoppingBag, User } from "lucide-react"
 import { inr, shortDate } from "@/lib/order-display"
 
 export interface CustomerRow {

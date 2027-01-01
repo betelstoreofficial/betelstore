@@ -50,10 +50,6 @@ export default function AdminMandiRatesPage() {
   }
 
   const hasChanges = rates.some((r) => r.new_today_price !== r.today_price)
-  const lastChanged = rates.reduce<string | null>(
-    (latest, r) => (r.updated_at && (!latest || r.updated_at > latest) ? r.updated_at : latest),
-    null,
-  )
 
   async function handleSave() {
     const changed = rates.filter((r) => r.new_today_price !== r.today_price)
@@ -158,10 +154,10 @@ export default function AdminMandiRatesPage() {
         </div>
       )}
 
-      {lastChanged && (
+      {rates.length > 0 && rates[0]?.updated_at && (
         <p className="text-[11px] text-[var(--adm-ink-2)]">
-          Last changed{" "}
-          {new Date(lastChanged).toLocaleDateString("en-IN", {
+          Last updated{" "}
+          {new Date(rates[0].updated_at).toLocaleDateString("en-IN", {
             day: "numeric",
             month: "long",
             year: "numeric",
