@@ -38,7 +38,7 @@ export function DailyPriceTable() {
         </h2>
       </div>
 
-      <p className="mb-3 text-xs text-muted-foreground">*Calcutta: per bharti (350-400 leaves). Others: per 100 leaves. Yesterday and change use the same unit.</p>
+      <p className="mb-3 text-xs text-muted-foreground">*Calcutta: per bharti (350-400 leaves). Others: per 100 leaves. Change is shown in the same unit.</p>
       <div className="overflow-x-auto">
         <table className="w-full text-sm" role="table">
           <thead>
