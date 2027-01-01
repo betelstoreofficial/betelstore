@@ -9,16 +9,9 @@ import {
   User,
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
+import { ContactActions } from "@/components/admin/contact-actions"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
 import {
   Dialog,
   DialogContent,
@@ -211,145 +204,55 @@ export default function AdminEnquiriesPage() {
         ))}
       </div>
 
-      {/* Desktop table */}
-      <div className="hidden overflow-hidden rounded-xl border border-white/70 bg-white/70 shadow-sm ring-1 ring-black/[0.04] backdrop-blur-md md:block">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Enquiry</TableHead>
-              <TableHead>Destination</TableHead>
-              <TableHead>Requirement</TableHead>
-              <TableHead>Contact</TableHead>
-              <TableHead>Received</TableHead>
-              <TableHead className="w-[150px]">Status</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {loading ? (
-              Array.from({ length: 5 }).map((_, i) => (
-                <TableRow key={i}>
-                  {Array.from({ length: 6 }).map((_, j) => (
-                    <TableCell key={j}><Skeleton className="h-4 w-20" /></TableCell>
-                  ))}
-                </TableRow>
-              ))
-            ) : filtered.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={6} className="py-10 text-center text-muted-foreground">
-                  {enquiries.length === 0
-                    ? "No export enquiries yet. Submissions from the Export page will appear here."
-                    : `No ${filter} enquiries.`}
-                </TableCell>
-              </TableRow>
-            ) : (
-              filtered.map((e) => (
-                <TableRow
-                  key={e.id}
-                  className="cursor-pointer transition-colors hover:bg-accent/50"
-                  onClick={() => setSelectedId(e.id)}
+      {loading ? (
+        <div className="space-y-2">
+          {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-20 w-full rounded-xl" />)}
+        </div>
+      ) : filtered.length === 0 ? (
+        <p className="py-8 text-center text-[13px] text-[var(--adm-ink-2)]">
+          {enquiries.length === 0
+            ? "No export enquiries yet. Submissions from the Export page will appear here."
+            : `No ${filter} enquiries.`}
+        </p>
+      ) : (
+        <div className="space-y-2">
+          {filtered.map((e) => (
+            <div key={e.id} className="rounded-xl border border-[var(--adm-line)] bg-white px-3 py-2.5">
+              <div className="flex items-start gap-2">
+                <button type="button" onClick={() => setSelectedId(e.id)} className="min-w-0 flex-1 text-left">
+                  <div className="truncate text-[13px] font-medium">{e.name}</div>
+                  <div className="truncate text-[11px] text-[var(--adm-ink-2)]">
+                    {[e.business, e.destination].filter(Boolean).join(" · ")}
+                  </div>
+                  <div className="truncate text-[11px] text-[var(--adm-ink-2)]">
+                    {[e.variety, [e.quantity, e.unit].filter(Boolean).join(" ")].filter(Boolean).join(" · ") || "-"}
+                  </div>
+                </button>
+                <ContactActions phone={e.contact} label={e.name} />
+              </div>
+              <div className="mt-2 flex items-center justify-between gap-2 border-t border-[var(--adm-line)] pt-2">
+                <span className="truncate text-[11px] text-[var(--adm-ink-2)]">
+                  {formatDate(e.created_at)} · {e.contact}
+                </span>
+                <Select
+                  value={e.status}
+                  onValueChange={(v) => updateStatus(e.id, v as EnquiryStatus)}
+                  disabled={updatingId === e.id}
                 >
-                  <TableCell className="max-w-[220px]">
-                    <p className="truncate font-medium">{e.name}</p>
-                    {e.business && (
-                      <p className="truncate text-xs text-muted-foreground">{e.business}</p>
-                    )}
-                  </TableCell>
-                  <TableCell className="max-w-[160px]">
-                    <p className="truncate">{e.destination}</p>
-                  </TableCell>
-                  <TableCell className="max-w-[200px]">
-                    <p className="truncate text-sm">{e.variety || "-"}</p>
-                    {(e.quantity || e.unit) && (
-                      <p className="truncate text-xs text-muted-foreground">
-                        {[e.quantity, e.unit].filter(Boolean).join(" ")}
-                      </p>
-                    )}
-                  </TableCell>
-                  <TableCell className="max-w-[180px]">
-                    <p className="truncate text-sm tabular-nums">{e.contact}</p>
-                    {e.email && (
-                      <p className="truncate text-xs text-muted-foreground">{e.email}</p>
-                    )}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-muted-foreground">
-                    {formatDate(e.created_at)}
-                  </TableCell>
-                  <TableCell onClick={(ev) => ev.stopPropagation()}>
-                    <Select
-                      value={e.status}
-                      onValueChange={(v) => updateStatus(e.id, v as EnquiryStatus)}
-                      disabled={updatingId === e.id}
-                    >
-                      <SelectTrigger
-                        className={`h-8 w-[128px] border-0 text-xs font-medium ${statusColor(e.status)}`}
-                      >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {STATUSES.map((s) => (
-                          <SelectItem key={s} value={s} className="capitalize">
-                            {s}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
-
-      {/* Phone cards */}
-      <div className="space-y-2.5 md:hidden">
-        {loading ? (
-          Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-28 w-full rounded-xl" />
-          ))
-        ) : filtered.length === 0 ? (
-          <p className="rounded-xl border border-white/70 bg-white/70 p-6 text-center text-sm text-muted-foreground">
-            {enquiries.length === 0
-              ? "No export enquiries yet. Submissions from the Export page will appear here."
-              : `No ${filter} enquiries.`}
-          </p>
-        ) : (
-          filtered.map((e) => (
-            <div
-              key={e.id}
-              role="button"
-              tabIndex={0}
-              onClick={() => setSelectedId(e.id)}
-              onKeyDown={(ev) => ev.key === "Enter" && setSelectedId(e.id)}
-              className="w-full rounded-xl border border-white/70 bg-white/70 p-3.5 text-left shadow-sm ring-1 ring-black/[0.04] backdrop-blur-md transition-colors hover:bg-white/90"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="truncate font-semibold">{e.name}</p>
-                  {e.business && (
-                    <p className="truncate text-xs text-muted-foreground">{e.business}</p>
-                  )}
-                </div>
-                <Badge variant="secondary" className={`shrink-0 capitalize ${statusColor(e.status)}`}>
-                  {e.status}
-                </Badge>
-              </div>
-              <div className="mt-1.5 space-y-0.5 text-xs text-muted-foreground">
-                <p className="truncate">{e.destination}</p>
-                <p className="truncate">
-                  {[e.variety, [e.quantity, e.unit].filter(Boolean).join(" ")]
-                    .filter(Boolean)
-                    .join(" · ") || "-"}
-                </p>
-              </div>
-              <div className="mt-2 flex items-center justify-between gap-2 border-t border-dashed border-black/5 pt-2 text-[11px] text-muted-foreground">
-                <span className="tabular-nums">{e.contact}</span>
-                <span>{formatDate(e.created_at)}</span>
+                  <SelectTrigger className="h-8 w-[112px] border-0 text-[11px] font-medium capitalize">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {STATUSES.map((s) => (
+                      <SelectItem key={s} value={s} className="capitalize">{s}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </div>
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      )}
 
       {/* Enquiry detail */}
       <Dialog open={!!selected} onOpenChange={(open) => !open && setSelectedId(null)}>

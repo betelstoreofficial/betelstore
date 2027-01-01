@@ -10,16 +10,9 @@ import {
   User,
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
+import { ContactActions } from "@/components/admin/contact-actions"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
 import {
   Dialog,
   DialogContent,
@@ -197,114 +190,32 @@ export default function AdminCustomersPage() {
         />
       </div>
 
-      {/* Desktop table */}
-      <div className="hidden overflow-hidden rounded-xl border border-white/70 bg-white/70 shadow-sm ring-1 ring-black/[0.04] backdrop-blur-md md:block">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Customer</TableHead>
-              <TableHead>Contact</TableHead>
-              <TableHead>City</TableHead>
-              <TableHead className="text-right">Orders</TableHead>
-              <TableHead className="text-right">Total spent</TableHead>
-              <TableHead className="text-right">Last order</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {loading ? (
-              Array.from({ length: 6 }).map((_, i) => (
-                <TableRow key={i}>
-                  {Array.from({ length: 6 }).map((_, j) => (
-                    <TableCell key={j}><Skeleton className="h-4 w-20" /></TableCell>
-                  ))}
-                </TableRow>
-              ))
-            ) : filtered.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={6} className="py-8 text-center text-muted-foreground">
-                  {customers.length === 0 ? "No customers yet." : "No customers match that search."}
-                </TableCell>
-              </TableRow>
-            ) : (
-              filtered.map((c) => (
-                <TableRow
-                  key={c.id}
-                  className="cursor-pointer transition-colors hover:bg-accent/50"
-                  onClick={() => openDetail(c)}
-                >
-                  <TableCell className="max-w-[240px]">
-                    <p className="truncate font-medium">{c.full_name || "Unnamed customer"}</p>
-                    {c.business_name && (
-                      <p className="truncate text-xs text-muted-foreground">{c.business_name}</p>
-                    )}
-                  </TableCell>
-                  <TableCell className="max-w-[240px]">
-                    <p className="truncate text-sm">{c.email || "-"}</p>
-                    {c.phone && (
-                      <p className="truncate text-xs tabular-nums text-muted-foreground">{c.phone}</p>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">{c.city || "-"}</TableCell>
-                  <TableCell className="text-right tabular-nums">{c.orders_count}</TableCell>
-                  <TableCell className="text-right font-medium tabular-nums">
-                    {inr(c.total_spent)}
-                  </TableCell>
-                  <TableCell className="text-right text-muted-foreground">
-                    {shortDate(c.last_order_at)}
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
-
-      {/* Phone cards */}
-      <div className="space-y-2.5 md:hidden">
-        {loading ? (
-          Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-24 w-full rounded-xl" />
-          ))
-        ) : filtered.length === 0 ? (
-          <p className="rounded-xl border border-white/70 bg-white/70 p-6 text-center text-sm text-muted-foreground">
-            {customers.length === 0 ? "No customers yet." : "No customers match that search."}
-          </p>
-        ) : (
-          filtered.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => openDetail(c)}
-              className="w-full rounded-xl border border-white/70 bg-white/70 p-3.5 text-left shadow-sm ring-1 ring-black/[0.04] backdrop-blur-md transition-colors hover:bg-white/90"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="truncate font-semibold">{c.full_name || "Unnamed customer"}</p>
-                  {c.business_name && (
-                    <p className="truncate text-xs text-muted-foreground">{c.business_name}</p>
-                  )}
+      {loading ? (
+        <div className="space-y-2">
+          {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-16 w-full rounded-xl" />)}
+        </div>
+      ) : filtered.length === 0 ? (
+        <p className="py-8 text-center text-[13px] text-[var(--adm-ink-2)]">
+          {customers.length === 0 ? "No customers yet." : "No customers match that search."}
+        </p>
+      ) : (
+        <div className="space-y-2">
+          {filtered.map((c) => (
+            <div key={c.id} className="flex items-center gap-2 rounded-xl border border-[var(--adm-line)] bg-white px-3 py-2.5">
+              <button type="button" onClick={() => openDetail(c)} className="min-w-0 flex-1 text-left">
+                <div className="truncate text-[13px] font-medium">{c.full_name || "Unnamed customer"}</div>
+                <div className="truncate text-[11px] text-[var(--adm-ink-2)]">
+                  {[c.business_name, c.email, c.city].filter(Boolean).join(" · ") || c.phone || "No contact saved"}
                 </div>
-                {c.city && (
-                  <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[10px] text-secondary-foreground">
-                    {c.city}
-                  </span>
-                )}
-              </div>
-              <div className="mt-1.5 space-y-0.5 text-xs text-muted-foreground">
-                {c.email && <p className="truncate">{c.email}</p>}
-                {c.phone && <p className="tabular-nums">{c.phone}</p>}
-              </div>
-              <div className="mt-2 flex items-center justify-between gap-2 border-t border-dashed border-black/5 pt-2 text-xs">
-                <span className="text-muted-foreground">
-                  {c.orders_count} order{c.orders_count === 1 ? "" : "s"}
-                </span>
-                <span className="font-semibold tabular-nums">{inr(c.total_spent)}</span>
-                <span className="text-muted-foreground">{shortDate(c.last_order_at)}</span>
-              </div>
-            </button>
-          ))
-        )}
-      </div>
+                <div className="mt-0.5 text-[11px] text-[var(--adm-ink-2)]">
+                  {c.orders_count} order{c.orders_count === 1 ? "" : "s"} · {inr(c.total_spent)} · {shortDate(c.last_order_at)}
+                </div>
+              </button>
+              <ContactActions phone={c.phone} label={c.full_name ?? undefined} />
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Customer detail */}
       <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
