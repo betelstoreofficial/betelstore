@@ -103,7 +103,7 @@ const testimonials = [
     name: "Rajesh Kumar",
     business: "Kumar Paan Bhandar, Delhi",
     quote:
-      "Betel Wholesale transformed how we source paan leaves. Consistent quality and the prices are always fair.",
+      "The Betel Store transformed how we source paan leaves. Consistent quality and the prices are always fair.",
     stars: 5,
   },
   {
@@ -117,7 +117,7 @@ const testimonials = [
     name: "Anita Sharma",
     business: "Sharma Caterers, Lucknow",
     quote:
-      "We switched from our local mandi to Betel Wholesale and haven't looked back. The bulk discounts are great.",
+      "We switched from our local mandi to The Betel Store and haven't looked back. The bulk discounts are great.",
     stars: 4,
   },
 ]
@@ -274,7 +274,7 @@ export default function LandingPage() {
         <div className="mx-auto max-w-6xl px-4 py-12 md:py-16">
           <div className="mb-10 text-center">
             <h2 className="mb-2 font-[family-name:var(--font-heading)] text-2xl font-bold text-foreground md:text-3xl">
-              Why Choose Betel Wholesale
+              Why Choose The Betel Store
             </h2>
             <p className="mx-auto max-w-lg text-sm text-muted-foreground md:text-base">
               We simplify betel leaf procurement so you can focus on growing your
@@ -419,7 +419,7 @@ export default function LandingPage() {
             Start Sourcing Premium Betel Leaves Today
           </h2>
           <p className="mx-auto mb-8 max-w-lg text-sm text-primary-foreground/80 md:text-base">
-            Join 500+ businesses across India who trust Betel Wholesale for
+            Join 500+ businesses across India who trust The Betel Store for
             consistent quality and competitive pricing.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
@@ -452,7 +452,7 @@ export default function LandingPage() {
               <div className="mb-4 flex items-center gap-2">
                 <Image src="/tbs-leaf-mark.png" alt="The Betel Store" width={32} height={32} className="h-8 w-8 rounded-lg object-contain" />
                 <span className="font-[family-name:var(--font-heading)] text-lg font-bold text-foreground">
-                  Betel Wholesale
+                  The Betel Store
                 </span>
               </div>
               <p className="text-sm leading-relaxed text-muted-foreground">
@@ -525,7 +525,7 @@ export default function LandingPage() {
           </div>
 
           <div className="mt-10 border-t border-border pt-6 text-center text-xs text-muted-foreground">
-            &copy; {new Date().getFullYear()} Betel Wholesale. All rights reserved.
+            &copy; {new Date().getFullYear()} The Betel Store. All rights reserved.
           </div>
         </div>
       </footer>

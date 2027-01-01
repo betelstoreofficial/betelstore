@@ -16,7 +16,7 @@ const spaceGrotesk = Space_Grotesk({
 export const metadata: Metadata = {
   metadataBase: new URL("https://thebetelstore.com"),
   alternates: { canonical: "/" },
-  title: "Betel Wholesale - Premium Betel Leaf B2B Marketplace | Paan Leaves Wholesale India",
+  title: "The Betel Store - Premium Betel Leaf B2B Marketplace | Paan Leaves Wholesale India",
   description:
     "India's trusted B2B wholesale marketplace for premium betel leaves (paan patta). Real-time mandi rates, bulk discounts, and fast delivery across India.",
   keywords: [
@@ -30,16 +30,16 @@ export const metadata: Metadata = {
     "fresh betel leaves delivery",
   ],
   openGraph: {
-    title: "Betel Wholesale - Premium Betel Leaf B2B Marketplace",
+    title: "The Betel Store - Premium Betel Leaf B2B Marketplace",
     description:
       "Source premium betel leaves at wholesale prices. Real-time mandi rates, bulk discounts, and fast delivery across India.",
     type: "website",
     locale: "en_IN",
-    siteName: "Betel Wholesale",
+    siteName: "The Betel Store",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Betel Wholesale - Premium Betel Leaf B2B Marketplace",
+    title: "The Betel Store - Premium Betel Leaf B2B Marketplace",
     description:
       "Source premium betel leaves at wholesale prices. Real-time mandi rates, bulk discounts, and fast delivery across India.",
   },
