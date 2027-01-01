@@ -1,24 +1,15 @@
 "use client"
 
-import { isCalcutta, quantityRules, bulkMinimum } from "@/lib/product-units"
+import { isCalcutta, quantityRules } from "@/lib/product-units"
 
 import { useEffect, useState, useCallback, useRef } from "react"
-import { Plus, Pencil, Trash2, Upload, X, ImageIcon } from "lucide-react"
+import { Plus, Trash2, Upload, ImageIcon } from "lucide-react"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
-import { Badge } from "@/components/ui/badge"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
 import {
   Dialog,
   DialogContent,
@@ -251,84 +242,51 @@ export default function AdminProductsPage() {
         </Button>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-12">Image</TableHead>
-              <TableHead>Name</TableHead>
-              <TableHead className="hidden sm:table-cell">Origin</TableHead>
-              <TableHead className="hidden md:table-cell">Grade</TableHead>
-              <TableHead className="text-right">Price / unit</TableHead>
-              <TableHead className="hidden lg:table-cell text-right">Bulk / 1000 leaves</TableHead>
-              <TableHead className="text-center">Available</TableHead>
-              <TableHead className="hidden md:table-cell">Tag</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {loading ? (
-              Array.from({ length: 4 }).map((_, i) => (
-                <TableRow key={i}>
-                  {Array.from({ length: 9 }).map((_, j) => (
-                    <TableCell key={j}><Skeleton className="h-4 w-16" /></TableCell>
-                  ))}
-                </TableRow>
-              ))
-            ) : products.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={9} className="text-center text-muted-foreground py-8">
-                  No products found. Add your first product.
-                </TableCell>
-              </TableRow>
-            ) : (
-              products.map((product) => (
-                <TableRow key={product.id} className="transition-colors hover:bg-accent/50">
-                  <TableCell>
-                    {product.image_url ? (
-                      <Image
-                        src={proxyImageUrl(product.image_url)!}
-                        alt={product.name}
-                        width={40}
-                        height={40}
-                        className="h-10 w-10 rounded-lg object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent/40">
-                        <ImageIcon className="h-5 w-5 text-muted-foreground/40" />
-                      </div>
-                    )}
-                  </TableCell>
-                  <TableCell className="font-medium">{product.name}</TableCell>
-                  <TableCell className="hidden sm:table-cell">{product.origin}</TableCell>
-                  <TableCell className="hidden md:table-cell">{product.grade}</TableCell>
-                  <TableCell className="text-right tabular-nums">{"\u20B9"}{product.price_per_100}<span className="block text-xs text-muted-foreground">{quantityRules(product).rate}</span></TableCell>
-                  <TableCell className="hidden lg:table-cell text-right tabular-nums">{isCalcutta(product) ? `₹${product.price_per_100 * 0.95}/bharti (≥${bulkMinimum(product)})` : `₹${product.bulk_price_per_1000}`}</TableCell>
-                  <TableCell className="text-center">
-                    <Switch
-                      checked={product.available}
-                      onCheckedChange={() => toggleAvailability(product)}
-                    />
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell">
-                    {product.tag && product.tag !== "none" ? <Badge variant="secondary">{product.tag}</Badge> : "-"}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-1">
-                      <Button variant="ghost" size="icon" onClick={() => openEdit(product)}>
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="icon" onClick={() => setDeleteId(product.id)}>
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
+      {loading ? (
+        <div className="space-y-2">
+          {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-16 w-full rounded-xl" />)}
+        </div>
+      ) : products.length === 0 ? (
+        <p className="py-8 text-center text-[13px] text-[var(--adm-ink-2)]">No products yet. Add your first product.</p>
+      ) : (
+        <div className="space-y-2">
+          {products.map((product) => (
+            <div key={product.id} className="flex items-center gap-3 rounded-xl border border-[var(--adm-line)] bg-white px-3 py-2.5">
+              {product.image_url ? (
+                <Image
+                  src={proxyImageUrl(product.image_url)!}
+                  alt={product.name}
+                  width={36}
+                  height={36}
+                  className="h-9 w-9 shrink-0 rounded-lg object-cover"
+                />
+              ) : (
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#f1f3ee]">
+                  <ImageIcon className="h-4 w-4 text-[var(--adm-ink-2)]" />
+                </div>
+              )}
+              <button type="button" onClick={() => openEdit(product)} className="min-w-0 flex-1 text-left">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="truncate text-[13px] font-medium">{product.name}</span>
+                  <span className="shrink-0 text-[13px] font-semibold tabular-nums">
+                    {"\u20B9"}{product.price_per_100}
+                    <span className="text-[11px] font-normal text-[var(--adm-ink-2)]"> / {quantityRules(product).rate}</span>
+                  </span>
+                </div>
+                <div className="mt-0.5 truncate text-[11px] text-[var(--adm-ink-2)]">
+                  {product.origin} · {product.grade}
+                  {product.tag && product.tag !== "none" ? ` · ${product.tag}` : ""}
+                </div>
+              </button>
+              <Switch
+                checked={product.available}
+                onCheckedChange={() => toggleAvailability(product)}
+                aria-label={`Available: ${product.name}`}
+              />
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Add / Edit Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
@@ -452,6 +410,19 @@ export default function AdminProductsPage() {
             </div>
           </div>
           <DialogFooter>
+            {editingProduct && (
+              <Button
+                variant="ghost"
+                className="mr-auto text-destructive hover:bg-destructive/10 hover:text-destructive"
+                onClick={() => {
+                  const id = editingProduct.id
+                  setDialogOpen(false)
+                  setDeleteId(id)
+                }}
+              >
+                <Trash2 className="mr-1 h-4 w-4" /> Delete
+              </Button>
+            )}
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
             <Button onClick={handleSave} disabled={saving || uploading || !form.name}>
               {saving ? "Saving..." : editingProduct ? "Update" : "Create"}
