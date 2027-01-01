@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge"
 import { ContactActions } from "@/components/admin/contact-actions"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { adminFetch, hasAdmin, initialAdmin, invalidateAdmin } from "@/lib/admin-cache"
 import {
   Dialog,
   DialogContent,
@@ -106,8 +107,9 @@ function FieldRow({ label, children }: { label: string; children: React.ReactNod
 }
 
 export default function AdminEnquiriesPage() {
-  const [enquiries, setEnquiries] = useState<Enquiry[]>([])
-  const [loading, setLoading] = useState(true)
+  const ENQUIRIES_URL = "/api/admin/enquiries"
+  const [enquiries, setEnquiries] = useState<Enquiry[]>(() => initialAdmin<Enquiry[]>(ENQUIRIES_URL, []))
+  const [loading, setLoading] = useState(() => !hasAdmin(ENQUIRIES_URL))
   const [refreshing, setRefreshing] = useState(false)
   const [filter, setFilter] = useState<"all" | EnquiryStatus>("all")
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -115,11 +117,9 @@ export default function AdminEnquiriesPage() {
 
   const load = useCallback(async (isRefresh = false) => {
     if (isRefresh) setRefreshing(true)
-    else setLoading(true)
+    else if (!hasAdmin(ENQUIRIES_URL)) setLoading(true)
     try {
-      const res = await fetch("/api/admin/enquiries", { cache: "no-store" })
-      if (!res.ok) throw new Error("Failed to load enquiries")
-      const data = await res.json()
+      const data = await adminFetch<Enquiry[]>(ENQUIRIES_URL, isRefresh)
       setEnquiries(Array.isArray(data) ? data : [])
     } catch (err) {
       console.error(err)
@@ -161,6 +161,7 @@ export default function AdminEnquiriesPage() {
       if (!res.ok) throw new Error("Failed to update status")
       const updated = await res.json()
       setEnquiries((prev) => prev.map((e) => (e.id === id ? { ...e, ...updated } : e)))
+      invalidateAdmin(ENQUIRIES_URL)
       toast.success(`Status set to ${status}`)
     } catch {
       setEnquiries(previous)

@@ -72,8 +72,9 @@ const grades = ["Premium A+", "Premium A", "Grade A", "Grade B+", "Grade B"]
 const tags = ["", "Best Seller", "Premium", "New Arrival"]
 
 export default function AdminProductsPage() {
-  const [products, setProducts] = useState<Product[]>([])
-  const [loading, setLoading] = useState(true)
+  const PRODUCTS_URL = "/api/admin/products"
+  const [products, setProducts] = useState<Product[]>(() => initialAdmin<Product[]>(PRODUCTS_URL, []))
+  const [loading, setLoading] = useState(() => !hasAdmin(PRODUCTS_URL))
   const [dialogOpen, setDialogOpen] = useState(false)
   const [deleteId, setDeleteId] = useState<string | null>(null)
   const [editingProduct, setEditingProduct] = useState<Product | null>(null)
@@ -83,13 +84,9 @@ export default function AdminProductsPage() {
   const [imagePreview, setImagePreview] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const fetchProducts = useCallback(() => {
-    setLoading(true)
-    fetch("/api/admin/products")
-      .then((res) => {
-        if (!res.ok) throw new Error(`Failed to load products (${res.status})`)
-        return res.json()
-      })
+  const fetchProducts = useCallback((force = false) => {
+    if (!hasAdmin(PRODUCTS_URL)) setLoading(true)
+    adminFetch<Product[]>(PRODUCTS_URL, force)
       .then((data) => {
         if (Array.isArray(data)) setProducts(data)
         else throw new Error(data?.error || "Invalid response")
@@ -197,7 +194,7 @@ export default function AdminProductsPage() {
 
       toast.success(isEdit ? "Product updated" : "Product created")
       setDialogOpen(false)
-      fetchProducts()
+      fetchProducts(true)
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Failed to save product")
     } finally {
@@ -211,7 +208,7 @@ export default function AdminProductsPage() {
       const res = await fetch(`/api/admin/products?id=${deleteId}`, { method: "DELETE" })
       if (!res.ok) throw new Error("Failed to delete")
       toast.success("Product deleted")
-      fetchProducts()
+      fetchProducts(true)
     } catch {
       toast.error("Failed to delete product")
     } finally {
@@ -227,7 +224,7 @@ export default function AdminProductsPage() {
         body: JSON.stringify({ id: product.id, available: !product.available }),
       })
       if (!res.ok) throw new Error("Failed to update")
-      fetchProducts()
+      fetchProducts(true)
     } catch {
       toast.error("Failed to toggle availability")
     }

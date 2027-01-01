@@ -18,6 +18,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { ageLabel, inr, statusChip, statusLabel } from "@/lib/order-display"
+import { adminFetch, hasAdmin, initialAdmin, invalidateAdmin } from "@/lib/admin-cache"
 
 type Order = {
   id: string
@@ -39,8 +40,9 @@ const STATUS_TABS = [
 ]
 
 export default function AdminOrdersPage() {
-  const [orders, setOrders] = useState<Order[]>([])
-  const [loading, setLoading] = useState(true)
+  const ORDERS_URL = "/api/admin/orders"
+  const [orders, setOrders] = useState<Order[]>(() => initialAdmin<Order[]>(ORDERS_URL, []))
+  const [loading, setLoading] = useState(() => !hasAdmin(ORDERS_URL))
   const [status, setStatus] = useState("all")
   const [unpaidOnly, setUnpaidOnly] = useState(false)
   const [todayOnly, setTodayOnly] = useState(false)
@@ -49,10 +51,9 @@ export default function AdminOrdersPage() {
   const [deleteConfirm, setDeleteConfirm] = useState<string[] | null>(null)
   const [deleting, setDeleting] = useState(false)
 
-  const load = useCallback(() => {
-    setLoading(true)
-    fetch("/api/admin/orders")
-      .then((res) => res.json())
+  const load = useCallback((force = false) => {
+    if (!hasAdmin(ORDERS_URL)) setLoading(true)
+    adminFetch<Order[]>(ORDERS_URL, force)
       .then((data) => {
         setOrders(Array.isArray(data) ? data : [])
         setSelected(new Set())
@@ -113,7 +114,7 @@ export default function AdminOrdersPage() {
       })
       if (!res.ok) throw new Error("Failed to delete")
       toast.success(`Deleted ${ids.length} order${ids.length === 1 ? "" : "s"}`)
-      load()
+      load(true)
     } catch {
       toast.error("Could not delete those orders")
     } finally {

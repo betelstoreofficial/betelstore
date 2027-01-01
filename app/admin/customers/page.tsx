@@ -11,6 +11,7 @@ import {
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { ContactActions } from "@/components/admin/contact-actions"
+import { adminFetch, hasAdmin, initialAdmin, invalidateAdmin } from "@/lib/admin-cache"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
@@ -118,8 +119,9 @@ function FieldRow({ label, children }: { label: string; children: React.ReactNod
 }
 
 export default function AdminCustomersPage() {
-  const [customers, setCustomers] = useState<CustomerRow[]>([])
-  const [loading, setLoading] = useState(true)
+  const CUSTOMERS_URL = "/api/admin/customers"
+  const [customers, setCustomers] = useState<CustomerRow[]>(() => initialAdmin<CustomerRow[]>(CUSTOMERS_URL, []))
+  const [loading, setLoading] = useState(() => !hasAdmin(CUSTOMERS_URL))
   const [query, setQuery] = useState("")
   const [selected, setSelected] = useState<CustomerRow | null>(null)
   const [detail, setDetail] = useState<{
@@ -129,9 +131,8 @@ export default function AdminCustomersPage() {
   const [detailLoading, setDetailLoading] = useState(false)
 
   const fetchCustomers = useCallback(() => {
-    setLoading(true)
-    fetch("/api/admin/customers")
-      .then((res) => res.json())
+    if (!hasAdmin(CUSTOMERS_URL)) setLoading(true)
+    adminFetch<CustomerRow[]>(CUSTOMERS_URL)
       .then((data) => setCustomers(Array.isArray(data) ? data : []))
       .catch(console.error)
       .finally(() => setLoading(false))

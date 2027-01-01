@@ -14,6 +14,7 @@ import {
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { OrderAlerts } from "@/components/order-alerts"
+import { adminFetch, hasAdmin, initialAdmin } from "@/lib/admin-cache"
 import { ageLabel, inr, statusChip, statusLabel } from "@/lib/order-display"
 
 interface ActionOrder {
@@ -164,16 +165,15 @@ function Spark({ days }: { days: DayPoint[] }) {
 }
 
 export default function AdminDashboard() {
-  const [stats, setStats] = useState<Stats | null>(null)
-  const [loading, setLoading] = useState(true)
+  const STATS_URL = "/api/admin/stats"
+  const [stats, setStats] = useState<Stats | null>(() => initialAdmin<Stats | null>(STATS_URL, null))
+  const [loading, setLoading] = useState(() => !hasAdmin(STATS_URL))
   const [refreshing, setRefreshing] = useState(false)
 
   const load = useCallback(async (isRefresh = false) => {
     if (isRefresh) setRefreshing(true)
     try {
-      const res = await fetch("/api/admin/stats", { cache: "no-store" })
-      if (!res.ok) throw new Error("Failed to load dashboard")
-      setStats(await res.json())
+      setStats(await adminFetch<Stats>(STATS_URL, isRefresh))
     } catch (error) {
       console.error(error)
     } finally {

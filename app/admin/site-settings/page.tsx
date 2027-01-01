@@ -6,6 +6,7 @@ import { Save } from "lucide-react"
 import { OrderAlerts } from "@/components/order-alerts"
 import { useAuth } from "@/lib/auth-context"
 import { Button } from "@/components/ui/button"
+import { adminFetch, hasAdmin, initialAdmin, invalidateAdmin } from "@/lib/admin-cache"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -23,15 +24,15 @@ interface SiteSettings {
 }
 
 export default function AdminSiteSettingsPage() {
-  const [settings, setSettings] = useState<SiteSettings | null>(null)
-  const [loading, setLoading] = useState(true)
+  const SETTINGS_URL = "/api/admin/site-settings"
+  const [settings, setSettings] = useState<SiteSettings | null>(() => initialAdmin<SiteSettings | null>(SETTINGS_URL, null))
+  const [loading, setLoading] = useState(() => !hasAdmin(SETTINGS_URL))
   const [saving, setSaving] = useState(false)
   const { user, signOut } = useAuth()
 
-  const fetchSettings = useCallback(() => {
-    setLoading(true)
-    fetch("/api/admin/site-settings")
-      .then((res) => res.json())
+  const fetchSettings = useCallback((force = false) => {
+    if (!hasAdmin(SETTINGS_URL)) setLoading(true)
+    adminFetch<SiteSettings>(SETTINGS_URL, force)
       .then((data: SiteSettings) => setSettings(data))
       .catch(console.error)
       .finally(() => setLoading(false))
@@ -66,7 +67,7 @@ export default function AdminSiteSettingsPage() {
         throw new Error(data.error || "Failed to save settings")
       }
       toast.success("Settings saved successfully")
-      fetchSettings()
+      fetchSettings(true)
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Failed to save settings")
     } finally {

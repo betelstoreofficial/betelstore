@@ -5,6 +5,7 @@ import { quantityRules } from "@/lib/product-units"
 import { useEffect, useState, useCallback } from "react"
 import { Save, TrendingUp, TrendingDown, Minus } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { adminFetch, hasAdmin, initialAdmin, invalidateAdmin } from "@/lib/admin-cache"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
@@ -32,14 +33,14 @@ interface EditableRate extends MandiRate {
 }
 
 export default function AdminMandiRatesPage() {
-  const [rates, setRates] = useState<EditableRate[]>([])
-  const [loading, setLoading] = useState(true)
+  const RATES_URL = "/api/admin/mandi-rates"
+  const [rates, setRates] = useState<EditableRate[]>(() => initialAdmin<MandiRate[]>(RATES_URL, []).map((r) => ({ ...r, new_today_price: r.today_price })))
+  const [loading, setLoading] = useState(() => !hasAdmin(RATES_URL))
   const [saving, setSaving] = useState(false)
 
-  const fetchRates = useCallback(() => {
-    setLoading(true)
-    fetch("/api/admin/mandi-rates")
-      .then((res) => res.json())
+  const fetchRates = useCallback((force = false) => {
+    if (!hasAdmin(RATES_URL)) setLoading(true)
+    adminFetch<MandiRate[]>(RATES_URL, force)
       .then((data: MandiRate[]) =>
         setRates(
           data.map((r) => ({ ...r, new_today_price: r.today_price })),
@@ -83,7 +84,7 @@ export default function AdminMandiRatesPage() {
         throw new Error(data.error || "Failed to update rates")
       }
       toast.success(`Updated ${changed.length} rate(s)`)
-      fetchRates()
+      fetchRates(true)
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Failed to save rates")
     } finally {
