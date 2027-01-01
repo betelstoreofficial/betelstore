@@ -4,7 +4,7 @@ import { orderUnit, orderDivisor, orderRateLabel } from "@/lib/product-units"
 import {
   DELIVERY_MODE_INFO,
   parseDeliveryMode,
-  zoneFromLocation,
+  zoneFromPincode,
   type DeliveryMode,
 } from "@/lib/delivery-zones"
 
@@ -200,20 +200,16 @@ function GlassCard({
 }
 
 // Which delivery mode an order carries. New orders store it; older ones fall
-// back to their own pincode, then to the customer profile, like the address does.
+// back to the pincode's road distance from the store.
 function orderDeliveryMode(
   order: Order,
-): { mode: DeliveryMode; source: "order" | "pincode" | "profile" } | null {
+): { mode: DeliveryMode; source: "order" | "pincode" } | null {
   const stored = parseDeliveryMode(order.delivery_mode)
   if (stored) return { mode: stored, source: "order" }
 
   const pincode = (order.delivery_pincode ?? "").replace(/\D/g, "")
   if (pincode.length === 6) {
-    return { mode: zoneFromLocation({ pincode }), source: "pincode" }
-  }
-
-  if (order.customer?.city) {
-    return { mode: zoneFromLocation({ city: order.customer.city }), source: "profile" }
+    return { mode: zoneFromPincode(pincode), source: "pincode" }
   }
 
   return null
@@ -231,7 +227,7 @@ function DeliveryModeRow({ order }: { order: Order }) {
       </span>
       {resolved.source !== "order" && (
         <span className="ml-1 text-[10px] uppercase tracking-wide text-muted-foreground">
-          {resolved.source === "profile" ? "From profile" : "From pincode"}
+          From pincode
         </span>
       )}
     </FieldRow>

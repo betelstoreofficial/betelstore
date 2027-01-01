@@ -5,7 +5,7 @@ import { rateLimit } from '@/lib/rate-limit'
 
 import { quantityRules, validQuantity, linePricing } from "@/lib/product-units"
 import { validateDeliveryDetails, type DeliveryDetails } from "@/lib/delivery"
-import { isIndia, parseDeliveryMode, zoneFromLocation, type DeliveryMode } from "@/lib/delivery-zones"
+import { isIndia, parseDeliveryMode, zoneFromPincode, type DeliveryMode } from "@/lib/delivery-zones"
 import { sendNewOrderAlertToAdmin } from '@/lib/email'
 
 interface OrderItemInput {
@@ -68,8 +68,8 @@ export async function POST(request: Request) {
     }
 
     // The customer's chosen mode is saved with the order; without a choice the
-    // zone decides.
-    const deliveryMode: DeliveryMode = parseDeliveryMode(body.deliveryMode) ?? zoneFromLocation(delivery.value)
+    // pincode's road distance from the store decides.
+    const deliveryMode: DeliveryMode = parseDeliveryMode(body.deliveryMode) ?? zoneFromPincode(delivery.value.pincode)
 
     if (!items || items.length === 0) {
       return NextResponse.json({ error: 'No items provided' }, { status: 400 })

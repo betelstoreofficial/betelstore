@@ -31,7 +31,7 @@ import {
   DELIVERY_MODES,
   deliveryModeLine,
   isIndia,
-  zoneFromLocation,
+  zoneFromPincode,
   type DeliveryMode,
 } from "@/lib/delivery-zones"
 import {
@@ -115,7 +115,7 @@ export default function CartPage() {
   const deliveryValidation = validateDeliveryDetails(deliveryForm)
   const deliveryComplete = Object.keys(deliveryValidation.errors).length === 0
   const outsideIndia = !isIndia(deliveryForm.country)
-  const suggestedMode = zoneFromLocation(deliveryForm)
+  const suggestedMode = zoneFromPincode(deliveryForm.pincode)
   const deliveryMode = modeOverride ?? suggestedMode
   const pincodeReady = /^\d{6}$/.test(deliveryForm.pincode)
 
@@ -629,7 +629,7 @@ export default function CartPage() {
           <DialogHeader>
             <DialogTitle>Delivery mode</DialogTitle>
             <DialogDescription>
-              We picked this from your pincode. Change it if it is wrong.
+              We picked this from how far your pincode is from our store. Change it if it is wrong.
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-2">

@@ -14,7 +14,7 @@ import { useCart } from "@/lib/cart-context"
 import { toast } from "sonner"
 import type { Product } from "@/lib/db"
 import { cn, proxyImageUrl } from "@/lib/utils"
-import { getDeliveryInfo } from "@/lib/delivery"
+import { DELIVERY_TIMING_NOTE } from "@/lib/delivery-zones"
 
 import { isCalcutta, quantityRules, packagingDescription, linePricing, bulkMinimum } from "@/lib/product-units"
 
@@ -242,7 +242,7 @@ export function ProductCard({ product, index }: ProductCardProps) {
           {/* Delivery estimate */}
           <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
             <Truck className="h-3 w-3" />
-            <span>{getDeliveryInfo().label}</span>
+            <span>{DELIVERY_TIMING_NOTE}</span>
           </div>
         </div>
       </div>
