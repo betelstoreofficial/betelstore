@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     statusBarStyle: "default",
   },
   icons: {
-    apple: "/android-chrome-192x192.png",
+    apple: "/apple-touch-icon.png",
   },
 }
 
