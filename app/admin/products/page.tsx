@@ -272,7 +272,7 @@ export default function AdminProductsPage() {
                   {product.tag && product.tag !== "none" ? ` · ${product.tag}` : ""}
                 </div>
                 <div className="mt-0.5 text-[12px] font-semibold tabular-nums">
-                  {"\u20B9"}{product.price_per_100}
+                  {"\u20B9"}{product.price_per_100.toLocaleString("en-IN")}
                   <span className="text-[11px] font-normal text-[var(--adm-ink-2)]"> / {quantityRules(product).rate}</span>
                 </div>
               </button>
