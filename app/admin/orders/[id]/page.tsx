@@ -1,11 +1,40 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import Link from "next/link"
 import { useParams } from "next/navigation"
-import { ArrowLeft } from "lucide-react"
 import { OrderDetail, type OrderDetailData } from "@/components/admin/order-detail"
 import { Skeleton } from "@/components/ui/skeleton"
+
+/** Reserves the order layout while it loads, so nothing jumps when it arrives. */
+function OrderSkeleton() {
+  return (
+    <div className="space-y-3" aria-busy="true">
+      <div className="flex items-start gap-2">
+        <Skeleton className="h-6 w-6 rounded-md" />
+        <div className="flex-1 space-y-1">
+          <Skeleton className="h-4 w-40" />
+          <Skeleton className="h-3 w-28" />
+        </div>
+      </div>
+      <div className="flex items-center gap-2">
+        <Skeleton className="h-9 flex-1 rounded-md" />
+        <Skeleton className="h-9 w-9 rounded-md" />
+        <Skeleton className="h-9 w-9 rounded-md" />
+        <Skeleton className="h-9 w-[132px] rounded-md" />
+      </div>
+      <div className="grid gap-3 lg:grid-cols-2">
+        <div className="space-y-3">
+          <Skeleton className="h-44 w-full rounded-xl" />
+          <Skeleton className="h-36 w-full rounded-xl" />
+        </div>
+        <div className="space-y-3">
+          <Skeleton className="h-32 w-full rounded-xl" />
+          <Skeleton className="h-12 w-full rounded-xl" />
+        </div>
+      </div>
+    </div>
+  )
+}
 
 export default function AdminOrderPage() {
   const params = useParams<{ id: string }>()
@@ -25,14 +54,7 @@ export default function AdminOrderPage() {
     load()
   }, [load])
 
-  return (
-    <div className="space-y-3">
-      <Link href="/admin/orders" aria-label="Back to orders" className="inline-flex items-center text-[var(--adm-ink-2)]">
-        <ArrowLeft className="h-4 w-4" />
-      </Link>
-      {error && <p className="text-[13px] text-[var(--adm-ink-2)]">{error}</p>}
-      {!error && !order && <Skeleton className="h-40 w-full rounded-xl" />}
-      {order && <OrderDetail order={order} onChanged={load} />}
-    </div>
-  )
+  if (error) return <p className="text-[13px] text-[var(--adm-ink-2)]">{error}</p>
+  if (!order) return <OrderSkeleton />
+  return <OrderDetail order={order} onChanged={load} />
 }

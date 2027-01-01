@@ -243,7 +243,7 @@ export default function AdminDashboard() {
           <StatTile
             label="To pack"
             value={String(stats?.today.awaiting_pack ?? 0)}
-            hint={stats ? `${inr(stats.today.pending_payments_amount)} unpaid` : "unpaid"}
+            hint={stats && stats.today.awaiting_pack > 0 ? "being packed" : "none waiting"}
             href="/admin/orders?status=processing"
             loading={loading}
             emphasis={(stats?.today.awaiting_pack ?? 0) > 0}
@@ -262,7 +262,8 @@ export default function AdminDashboard() {
             </div>
             {stats && !loading && (
               <p className="mb-1 text-[11px] text-[var(--adm-ink-2)]">
-                {stats.actions.unpaid_total} unpaid · {stats.actions.to_pack_total} to pack · {stats.actions.stale_total} stuck
+                {stats.actions.unpaid_total} unpaid ({inr(stats.today.pending_payments_amount)}) ·{" "}
+                {stats.actions.to_pack_total} to pack · {stats.actions.stale_total} stuck
               </p>
             )}
             {loading ? (
