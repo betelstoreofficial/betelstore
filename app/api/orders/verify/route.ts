@@ -73,6 +73,12 @@ export async function POST(request: Request) {
           total: order.total,
           userEmail: user.email!,
           userName: user.user_metadata?.full_name || user.user_metadata?.name,
+          orderCreatedAt: order.created_at,
+          deliveryAddress: order.delivery_address,
+          deliveryCity: order.delivery_city,
+          deliveryPincode: order.delivery_pincode,
+          deliveryPhone: order.delivery_phone,
+          paymentStatus: 'paid' as const,
         }
 
         sendPaymentSuccessToUser(emailData).catch(err => console.error('Failed to send payment success email:', err))

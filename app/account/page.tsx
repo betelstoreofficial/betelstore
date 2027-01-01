@@ -141,6 +141,7 @@ export default function AccountPage() {
   }
 
   async function handleSaveProfile() {
+    if (!user) return
     setSavingProfile(true)
     try {
       const supabase = createClient()
@@ -156,7 +157,28 @@ export default function AccountPage() {
 
       if (error) throw error
 
+      // Mirror the same fields into the profiles table so the address is a real
+      // profile value that orders and the admin panel can fall back to.
+      const { error: profileError } = await supabase.from("profiles").upsert(
+        {
+          id: user.id,
+          business_name: profileForm.business_name,
+          phone: profileForm.phone,
+          gst_number: profileForm.gst,
+          address: profileForm.address,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "id" }
+      )
+
       await refreshUser()
+
+      if (profileError) {
+        console.error("Failed to sync profile:", profileError)
+        toast.error("Saved to your account, but your profile address did not update. Please try again.")
+        return
+      }
+
       toast.success("Profile updated")
       setSettingsOpen(false)
     } catch (err) {

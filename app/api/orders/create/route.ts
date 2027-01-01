@@ -4,6 +4,8 @@ import { getRazorpay } from '@/lib/razorpay'
 import { rateLimit } from '@/lib/rate-limit'
 
 import { quantityRules, validQuantity, linePricing } from "@/lib/product-units"
+import { validateDeliveryDetails, type DeliveryDetails } from "@/lib/delivery"
+import { sendNewOrderAlertToAdmin } from '@/lib/email'
 
 interface OrderItemInput {
   productId: string
@@ -18,6 +20,7 @@ interface CreateOrderBody {
   subtotal: number
   discount: number
   total: number
+  delivery?: Partial<DeliveryDetails>
 }
 
 export async function POST(request: Request) {
@@ -40,6 +43,14 @@ export async function POST(request: Request) {
 
     const body: CreateOrderBody = await request.json()
     const { items } = body
+
+    // Delivery address is required and validated server-side; it is snapshotted
+    // onto the order so later profile edits never rewrite order history.
+    const delivery = validateDeliveryDetails(body.delivery ?? {})
+    const deliveryError = Object.values(delivery.errors)[0]
+    if (deliveryError) {
+      return NextResponse.json({ error: deliveryError }, { status: 400 })
+    }
 
     if (!items || items.length === 0) {
       return NextResponse.json({ error: 'No items provided' }, { status: 400 })
@@ -120,6 +131,10 @@ export async function POST(request: Request) {
         subtotal: Math.round(serverSubtotal * 100) / 100,
         discount: Math.round(serverDiscount * 100) / 100,
         total: Math.round(serverTotal * 100) / 100,
+        delivery_address: delivery.value.address,
+        delivery_city: delivery.value.city,
+        delivery_pincode: delivery.value.pincode,
+        delivery_phone: delivery.value.phone,
         status: 'pending',
         payment_status: 'pending',
       })
@@ -168,6 +183,25 @@ export async function POST(request: Request) {
       .from('orders')
       .update({ razorpay_order_id: razorpayOrder.id })
       .eq('id', order.id)
+
+    // Alert the admin as soon as the order exists, before payment, so an unpaid
+    // order can be chased. The paid alert is sent from the verify route.
+    sendNewOrderAlertToAdmin({
+      orderId: order.id,
+      orderNumber: order.order_number,
+      items: itemsJson,
+      subtotal: order.subtotal,
+      discount: order.discount,
+      total: order.total,
+      userEmail: user.email!,
+      userName: user.user_metadata?.full_name || user.user_metadata?.name,
+      orderCreatedAt: order.created_at,
+      deliveryAddress: order.delivery_address,
+      deliveryCity: order.delivery_city,
+      deliveryPincode: order.delivery_pincode,
+      deliveryPhone: order.delivery_phone,
+      paymentStatus: 'pending',
+    }).catch(err => console.error('Failed to send pending order alert email:', err))
 
     return NextResponse.json({
       orderId: order.id,

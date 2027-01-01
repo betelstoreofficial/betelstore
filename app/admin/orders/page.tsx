@@ -48,6 +48,7 @@ interface OrderCustomer {
   full_name: string | null
   email: string | null
   phone: string | null
+  address: string | null
 }
 
 interface OrderItem {
@@ -68,6 +69,10 @@ interface Order {
   total: number
   status: string
   payment_status: string
+  delivery_address?: string | null
+  delivery_city?: string | null
+  delivery_pincode?: string | null
+  delivery_phone?: string | null
   created_at: string
   customer: OrderCustomer | null
   order_items?: OrderItem[]
@@ -433,6 +438,42 @@ export default function AdminOrdersPage() {
                 <p className="text-xs text-muted-foreground">{selectedOrder.customer?.email}</p>
                 {selectedOrder.customer?.phone && (
                   <p className="text-xs text-muted-foreground">{selectedOrder.customer.phone}</p>
+                )}
+              </div>
+
+              <Separator />
+
+              {/* Delivery - snapshotted on the order; older orders fall back to the profile */}
+              <div>
+                <h4 className="mb-1 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+                  Delivery
+                  {!selectedOrder.delivery_address && selectedOrder.customer?.address && (
+                    <Badge variant="secondary" className="text-[10px]">
+                      From profile
+                    </Badge>
+                  )}
+                </h4>
+                {selectedOrder.delivery_address ? (
+                  <>
+                    <p className="text-sm">{selectedOrder.delivery_address}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {[selectedOrder.delivery_city, selectedOrder.delivery_pincode].filter(Boolean).join(", ")}
+                    </p>
+                    {selectedOrder.delivery_phone && (
+                      <p className="text-xs text-muted-foreground">{selectedOrder.delivery_phone}</p>
+                    )}
+                  </>
+                ) : selectedOrder.customer?.address ? (
+                  <>
+                    <p className="text-sm">{selectedOrder.customer.address}</p>
+                    {selectedOrder.customer.phone && (
+                      <p className="text-xs text-muted-foreground">{selectedOrder.customer.phone}</p>
+                    )}
+                  </>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    No delivery address on this order or on the customer profile.
+                  </p>
                 )}
               </div>
 

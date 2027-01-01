@@ -1,12 +1,14 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect, type ComponentProps } from "react"
 import { Minus, Plus, Trash2, ShoppingCart, ArrowLeft, Leaf, Loader2 } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
 import {
   AlertDialog,
@@ -22,9 +24,58 @@ import { useCart } from "@/lib/cart-context"
 import { useAuth } from "@/lib/auth-context"
 import { createOrder, verifyPayment } from "@/lib/db"
 import { proxyImageUrl } from "@/lib/utils"
-import { getDeliveryInfo } from "@/lib/delivery"
+import { getDeliveryInfo, normalizePhone, validateDeliveryDetails, type DeliveryDetails, type DeliveryField } from "@/lib/delivery"
 
 import { packagingDescription, quantityRules, linePricing, validQuantity } from "@/lib/product-units"
+
+function DeliveryInput({
+  id,
+  label,
+  value,
+  onChange,
+  onBlur,
+  error,
+  placeholder,
+  autoComplete,
+  type = "text",
+  inputMode,
+}: {
+  id: string
+  label: string
+  value: string
+  onChange: (value: string) => void
+  onBlur: () => void
+  error?: string
+  placeholder?: string
+  autoComplete?: string
+  type?: ComponentProps<typeof Input>["type"]
+  inputMode?: ComponentProps<typeof Input>["inputMode"]
+}) {
+  return (
+    <div className="grid gap-1.5">
+      <Label htmlFor={id} className="text-xs">
+        {label}
+      </Label>
+      <Input
+        id={id}
+        type={type}
+        inputMode={inputMode}
+        autoComplete={autoComplete}
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onBlur={onBlur}
+        aria-invalid={!!error}
+        aria-describedby={error ? `${id}-error` : undefined}
+      />
+      {error && (
+        <p id={`${id}-error`} className="text-xs text-destructive">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
 
 export default function CartPage() {
   const { items, updateQuantity, removeItem, clearCart, subtotal, discount, total } = useCart()
@@ -34,6 +85,36 @@ export default function CartPage() {
   const delivery = getDeliveryInfo()
   const [deleteItemId, setDeleteItemId] = useState<string | null>(null)
   const [showClearConfirm, setShowClearConfirm] = useState(false)
+  const [deliveryForm, setDeliveryForm] = useState<DeliveryDetails>({
+    address: "",
+    city: "",
+    pincode: "",
+    phone: "",
+  })
+  const [deliveryTouched, setDeliveryTouched] = useState<Partial<Record<DeliveryField, boolean>>>({})
+
+  const deliveryValidation = validateDeliveryDetails(deliveryForm)
+  const deliveryComplete = Object.keys(deliveryValidation.errors).length === 0
+
+  // Prefill what the account already knows, without overwriting anything typed here.
+  useEffect(() => {
+    if (!user) return
+    const savedAddress = user.user_metadata?.address ?? ""
+    const savedPhone = user.user_metadata?.phone ?? ""
+    if (!savedAddress && !savedPhone) return
+    setDeliveryForm((form) => ({
+      ...form,
+      address: form.address || savedAddress,
+      phone: form.phone || normalizePhone(savedPhone),
+    }))
+  }, [user])
+
+  function deliveryError(field: DeliveryField): string | undefined {
+    const message = deliveryValidation.errors[field]
+    if (!message) return undefined
+    if (!deliveryTouched[field] && !deliveryForm[field]) return undefined
+    return message
+  }
 
   function loadRazorpayScript(): Promise<void> {
     return new Promise((resolve, reject) => {
@@ -66,6 +147,11 @@ export default function CartPage() {
       return
     }
 
+    if (!deliveryComplete) {
+      setDeliveryTouched({ address: true, city: true, pincode: true, phone: true })
+      return
+    }
+
     setPlacing(true)
     try {
       const orderItems = items.map((item) => {
@@ -83,7 +169,8 @@ export default function CartPage() {
         orderItems,
         subtotal,
         discount,
-        total
+        total,
+        deliveryValidation.value
       )
 
       await loadRazorpayScript()
@@ -338,11 +425,78 @@ export default function CartPage() {
             </div>
           </div>
 
+          <Separator className="my-4" />
+
+          {/* Delivery details - snapshotted on the order */}
+          <div>
+            <h3 className="font-[family-name:var(--font-heading)] text-sm font-bold text-card-foreground">
+              Delivery details
+            </h3>
+            <p className="mt-1 text-xs text-muted-foreground">Where should we deliver this order?</p>
+
+            <div className="mt-3 flex flex-col gap-3">
+              <DeliveryInput
+                id="delivery-address"
+                label="Address"
+                value={deliveryForm.address}
+                onChange={(value) => setDeliveryForm({ ...deliveryForm, address: value })}
+                onBlur={() => setDeliveryTouched((t) => ({ ...t, address: true }))}
+                error={deliveryError("address")}
+                placeholder="House, street, area"
+                autoComplete="street-address"
+              />
+              <div className="grid grid-cols-2 gap-3">
+                <DeliveryInput
+                  id="delivery-city"
+                  label="City"
+                  value={deliveryForm.city}
+                  onChange={(value) => setDeliveryForm({ ...deliveryForm, city: value })}
+                  onBlur={() => setDeliveryTouched((t) => ({ ...t, city: true }))}
+                  error={deliveryError("city")}
+                  placeholder="Ahmedabad"
+                  autoComplete="address-level2"
+                />
+                <DeliveryInput
+                  id="delivery-pincode"
+                  label="Pincode"
+                  value={deliveryForm.pincode}
+                  onChange={(value) => setDeliveryForm({ ...deliveryForm, pincode: value })}
+                  onBlur={() => setDeliveryTouched((t) => ({ ...t, pincode: true }))}
+                  error={deliveryError("pincode")}
+                  placeholder="380001"
+                  autoComplete="postal-code"
+                  inputMode="numeric"
+                />
+              </div>
+              <DeliveryInput
+                id="delivery-phone"
+                label="Phone"
+                value={deliveryForm.phone}
+                onChange={(value) => setDeliveryForm({ ...deliveryForm, phone: value })}
+                onBlur={() => setDeliveryTouched((t) => ({ ...t, phone: true }))}
+                error={deliveryError("phone")}
+                placeholder="10-digit number"
+                autoComplete="tel"
+                type="tel"
+                inputMode="tel"
+              />
+            </div>
+
+            {!user && !authLoading && !deliveryComplete && (
+              <p className="mt-3 text-xs text-muted-foreground">
+                <Link href="/auth/login?redirectTo=/cart" className="font-medium text-primary hover:underline">
+                  Sign in
+                </Link>{" "}
+                to fill this in from your saved address.
+              </p>
+            )}
+          </div>
+
           <Button
             className="mt-5 w-full shadow-lg shadow-primary/20"
             size="lg"
             onClick={handlePlaceOrder}
-            disabled={placing}
+            disabled={placing || !deliveryComplete}
           >
             {placing ? (
               <>
@@ -353,6 +507,12 @@ export default function CartPage() {
               "Place Order"
             )}
           </Button>
+
+          {!deliveryComplete && (
+            <p className="mt-2 text-center text-xs text-muted-foreground">
+              Add your delivery details to pay.
+            </p>
+          )}
 
           <Button variant="ghost" className="mt-2 w-full" asChild>
             <Link href="/shop">

@@ -26,6 +26,13 @@ interface OrderEmailData {
   total: number
   userEmail: string
   userName?: string
+  // Snapshot fields shown in the admin alert. Optional so existing callers keep working.
+  orderCreatedAt?: string
+  deliveryAddress?: string
+  deliveryCity?: string
+  deliveryPincode?: string
+  deliveryPhone?: string
+  paymentStatus?: 'pending' | 'paid'
 }
 
 function formatCurrency(amount: number): string {
@@ -210,8 +217,44 @@ export async function sendOrderStatusUpdateToUser(
     html,
   })
 }
-
 // ─── Admin: New Order Alert ───
+
+function formatOrderTime(iso?: string): string {
+  if (!iso) return ''
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return ''
+  const formatted = date.toLocaleString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  })
+  return `${formatted} IST`
+}
+
+function buildDeliveryBlock(data: OrderEmailData): string {
+  const cityLine = [data.deliveryCity, data.deliveryPincode].filter(Boolean).join(' - ')
+  const lines = [data.deliveryAddress, cityLine].filter(Boolean) as string[]
+
+  if (lines.length === 0 && !data.deliveryPhone) {
+    return `
+      <div style="background: #f9fafb; border-radius: 8px; padding: 16px; margin-top: 12px;">
+        <p style="margin: 0; color: #6b7280; font-size: 13px;">No delivery details on this order.</p>
+      </div>
+    `
+  }
+
+  return `
+    <div style="background: #f9fafb; border-radius: 8px; padding: 16px; margin-top: 12px;">
+      <p style="margin: 0 0 6px; color: #111827; font-size: 14px; font-weight: 600;">Delivery</p>
+      ${lines.map(line => `<p style="margin: 0; color: #374151; font-size: 14px;">${line}</p>`).join('')}
+      ${data.deliveryPhone ? `<p style="margin: 6px 0 0; color: #374151; font-size: 14px;">Phone: ${data.deliveryPhone}</p>` : ''}
+    </div>
+  `
+}
 
 export async function sendNewOrderAlertToAdmin(data: OrderEmailData): Promise<void> {
   const { orderId, orderNumber, items, subtotal, discount, total, userEmail, userName } = data
@@ -219,11 +262,33 @@ export async function sendNewOrderAlertToAdmin(data: OrderEmailData): Promise<vo
 
   if (!adminEmail) return
 
-  const body = `
+  const pending = data.paymentStatus === 'pending'
+  const orderTime = formatOrderTime(data.orderCreatedAt)
+  const paymentLine = pending
+    ? 'Razorpay (online) - not paid yet'
+    : 'Razorpay (online) - paid'
+
+  const banner = pending
+    ? `
     <div style="background: #fef3c7; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
-      <p style="margin: 0; color: #92400e; font-size: 14px; font-weight: 600;">🔔 New order received!</p>
-      <p style="margin: 4px 0 0; color: #92400e; font-size: 13px;">Customer: ${userName || 'N/A'} (${userEmail})</p>
+      <p style="margin: 0; color: #92400e; font-size: 14px; font-weight: 600;">New order placed - payment not received yet</p>
+      <p style="margin: 4px 0 0; color: #92400e; font-size: 13px;">The order exists but is unpaid. Follow up with the customer if it stays pending.</p>
+    </div>`
+    : `
+    <div style="background: #d1fae5; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
+      <p style="margin: 0; color: #065f46; font-size: 14px; font-weight: 600;">Order received and paid</p>
+    </div>`
+
+  const body = `
+    ${banner}
+    <div style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; margin-bottom: 16px;">
+      <p style="margin: 0 0 4px; color: #6b7280; font-size: 12px; text-transform: uppercase; font-weight: 600;">Customer</p>
+      <p style="margin: 0; color: #111827; font-size: 14px; font-weight: 600;">${userName || 'N/A'}</p>
+      <p style="margin: 2px 0 0; color: #374151; font-size: 13px;">${userEmail}</p>
+      ${orderTime ? `<p style="margin: 8px 0 0; color: #6b7280; font-size: 13px;">Placed: ${orderTime}</p>` : ''}
+      <p style="margin: 4px 0 0; color: #6b7280; font-size: 13px;">Payment: ${paymentLine}</p>
     </div>
+    ${buildDeliveryBlock(data)}
     ${buildItemsTable(items)}
     <div style="background: #f9fafb; border-radius: 8px; padding: 16px; margin-top: 8px;">
       <div style="margin-bottom: 6px;">
@@ -246,15 +311,17 @@ export async function sendNewOrderAlertToAdmin(data: OrderEmailData): Promise<vo
   `
 
   const html = buildEmailTemplate(
-    `New Order #${orderNumber}`,
-    `A new order has been placed:`,
+    pending ? `New Order #${orderNumber} - Awaiting Payment` : `New Order #${orderNumber}`,
+    pending ? `A new order has been placed and is waiting for payment:` : `A new order has been placed:`,
     body
   )
 
   await transporter.sendMail({
     from: `"The Betel Store" <${process.env.GMAIL_USER}>`,
     to: adminEmail,
-    subject: `🔔 New Order #${orderNumber} - ${formatCurrency(total)} | The Betel Store`,
+    subject: pending
+      ? `Awaiting payment - Order #${orderNumber} - ${formatCurrency(total)} | The Betel Store`
+      : `🔔 New Order #${orderNumber} - ${formatCurrency(total)} | The Betel Store`,
     html,
   })
 }

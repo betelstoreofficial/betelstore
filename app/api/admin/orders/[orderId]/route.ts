@@ -31,7 +31,7 @@ export async function GET(
   // Fetch customer profile
   const { data: profile } = await supabase
     .from('profiles')
-    .select('id, full_name, email, phone')
+    .select('id, full_name, email, phone, address')
     .eq('id', order.user_id)
     .single()
 

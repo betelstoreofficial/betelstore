@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
   const userIds = [...new Set((orders ?? []).map((o) => o.user_id))]
   const { data: profiles } = await supabase
     .from('profiles')
-    .select('id, full_name, email, phone')
+    .select('id, full_name, email, phone, address')
     .in('id', userIds)
 
   const profileMap = new Map(
