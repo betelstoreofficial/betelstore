@@ -1,23 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAdmin } from '@/lib/admin-api'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { getAdminSiteSettings } from '@/lib/admin-data'
 
 export async function GET() {
   const auth = await verifyAdmin()
   if (auth.error) return auth.error
 
-  const supabase = createAdminClient()
-  const { data, error } = await supabase
-    .from('site_settings')
-    .select('*')
-    .limit(1)
-    .single()
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+  try {
+    return NextResponse.json(await getAdminSiteSettings())
+  } catch (error) {
+    console.error('[admin/site-settings] GET failed:', error)
+    return NextResponse.json({ error: 'Failed to load' }, { status: 500 })
   }
-
-  return NextResponse.json(data)
 }
 
 export async function PUT(request: NextRequest) {

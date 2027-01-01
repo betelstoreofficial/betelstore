@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAdmin } from '@/lib/admin-api'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { getAdminEnquiries } from '@/lib/admin-data'
 
 const ENQUIRY_STATUSES = ['new', 'contacted', 'quoted', 'closed'] as const
 
@@ -8,16 +9,12 @@ export async function GET() {
   const auth = await verifyAdmin()
   if (auth.error) return auth.error
 
-  const supabase = createAdminClient()
-  const { data, error } = await supabase
-    .from('export_enquiries')
-    .select('*')
-    .order('created_at', { ascending: false })
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+  try {
+    return NextResponse.json(await getAdminEnquiries())
+  } catch (error) {
+    console.error('[admin/enquiries] GET failed:', error)
+    return NextResponse.json({ error: 'Failed to load' }, { status: 500 })
   }
-  return NextResponse.json(data ?? [])
 }
 
 export async function PATCH(request: NextRequest) {

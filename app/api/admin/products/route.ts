@@ -1,28 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAdmin } from '@/lib/admin-api'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { getAdminProducts } from '@/lib/admin-data'
 
 
 export async function GET() {
+  const auth = await verifyAdmin()
+  if (auth.error) return auth.error
+
   try {
-    const auth = await verifyAdmin()
-    if (auth.error) return auth.error
-
-    const supabase = createAdminClient()
-    const { data, error } = await supabase
-      .from('products')
-      .select('*')
-      .order('name')
-
-    if (error) {
-      console.error('[admin/products] GET query error:', error)
-      return NextResponse.json({ error: 'Failed to load products' }, { status: 500 })
-    }
-
-    return NextResponse.json(data)
-  } catch (err) {
-    console.error('[admin/products] GET unhandled error:', err)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    return NextResponse.json(await getAdminProducts())
+  } catch (error) {
+    console.error('[admin/products] GET failed:', error)
+    return NextResponse.json({ error: 'Failed to load' }, { status: 500 })
   }
 }
 
