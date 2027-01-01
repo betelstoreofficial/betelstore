@@ -32,7 +32,13 @@ const STATUS_TABS = [
   { key: "cancelled", label: "Cancelled" },
 ]
 
-export default function OrdersClient({ initialOrders }: { initialOrders: AdminOrder[] }) {
+export default function OrdersClient({
+  initialOrders,
+  initialFailedCount,
+}: {
+  initialOrders: AdminOrder[]
+  initialFailedCount: number
+}) {
   const ORDERS_URL = "/api/admin/orders"
   // The server already rendered the list: paint it, then refresh behind.
   const [orders, setOrders] = useState<Order[]>(() => {
@@ -41,7 +47,9 @@ export default function OrdersClient({ initialOrders }: { initialOrders: AdminOr
   })
   const [loading, setLoading] = useState(false)
   const [status, setStatus] = useState("all")
-  const [unpaidOnly, setUnpaidOnly] = useState(false)
+  const FAILED_URL = "/api/admin/orders?failed=1"
+  const [failedOnly, setFailedOnly] = useState(false)
+  const [failedOrders, setFailedOrders] = useState<Order[] | null>(null)
   const [todayOnly, setTodayOnly] = useState(false)
   const [query, setQuery] = useState("")
   const [selected, setSelected] = useState<Set<string>>(new Set())
@@ -69,7 +77,6 @@ export default function OrdersClient({ initialOrders }: { initialOrders: AdminOr
     const params = new URLSearchParams(window.location.search)
     const paramStatus = params.get("status")
     if (paramStatus && STATUS_TABS.some((tab) => tab.key === paramStatus)) setStatus(paramStatus)
-    if (params.get("payment") === "pending") setUnpaidOnly(true)
     if (params.get("range") === "today") setTodayOnly(true)
   }, [])
 
@@ -78,7 +85,6 @@ export default function OrdersClient({ initialOrders }: { initialOrders: AdminOr
     const digits = needle.replace(/\D/g, "")
     return orders.filter((order) => {
       if (status !== "all" && order.status !== status) return false
-      if (unpaidOnly && order.payment_status === "paid") return false
       if (todayOnly && new Date(order.created_at).toDateString() !== new Date().toDateString()) return false
       if (!needle) return true
       const name = order.customer?.full_name ?? ""
@@ -90,7 +96,19 @@ export default function OrdersClient({ initialOrders }: { initialOrders: AdminOr
         (digits.length >= 3 && phone.includes(digits))
       )
     })
-  }, [orders, status, unpaidOnly, todayOnly, query])
+  }, [orders, status, todayOnly, query])
+
+  async function showFailed(next: boolean) {
+    setFailedOnly(next)
+    if (!next || failedOrders) return
+    try {
+      setFailedOrders(await adminFetch<Order[]>(FAILED_URL))
+    } catch {
+      toast.error("Could not load failed checkouts")
+    }
+  }
+
+  const list = failedOnly ? (failedOrders ?? []) : visible
 
   function toggle(id: string) {
     setSelected((prev) => {
@@ -146,8 +164,8 @@ export default function OrdersClient({ initialOrders }: { initialOrders: AdminOr
             {tab.key === "all" ? ` ${orders.length}` : ""}
           </button>
         ))}
-        <button type="button" onClick={() => setUnpaidOnly((value) => !value)} className={chip(unpaidOnly)}>
-          Unpaid only
+        <button type="button" onClick={() => showFailed(!failedOnly)} className={chip(failedOnly)}>
+          Failed {initialFailedCount}
         </button>
         {todayOnly && (
           <button type="button" onClick={() => setTodayOnly(false)} className={chip(true)}>
@@ -176,19 +194,26 @@ export default function OrdersClient({ initialOrders }: { initialOrders: AdminOr
             <Skeleton key={index} className="h-16 w-full rounded-xl" />
           ))}
         </div>
-      ) : visible.length === 0 ? (
+      ) : list.length === 0 ? (
         <p className="py-8 text-center text-[13px] text-[var(--adm-ink-2)]">
-          {orders.length === 0 ? "No orders yet." : "No orders match this filter."}
+          {failedOnly ? "No failed checkouts." : orders.length === 0 ? "No orders yet." : "No orders match this filter."}
         </p>
       ) : (
         <div className="space-y-2">
-          {visible.map((order) => (
+          {failedOnly && (
+            <p className="px-1 text-[11px] text-[var(--adm-ink-2)]">
+              Payment was never captured. These are not orders and are kept only so a failure can be traced.
+            </p>
+          )}
+          {list.map((order) => (
             <div key={order.id} className="flex items-center gap-2 rounded-xl border border-[var(--adm-line)] bg-white px-2.5 py-2.5">
-              <Checkbox
-                checked={selected.has(order.id)}
-                onCheckedChange={() => toggle(order.id)}
-                aria-label={`Select ${order.order_number}`}
-              />
+              {!failedOnly && (
+                <Checkbox
+                  checked={selected.has(order.id)}
+                  onCheckedChange={() => toggle(order.id)}
+                  aria-label={`Select ${order.order_number}`}
+                />
+              )}
               <Link href={`/admin/orders/${order.id}`} className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="truncate text-[13px] font-semibold">{order.order_number}</span>
@@ -197,9 +222,10 @@ export default function OrdersClient({ initialOrders }: { initialOrders: AdminOr
                 <div className="mt-0.5 flex items-center justify-between gap-2">
                   <span className="truncate text-[12px] text-[var(--adm-ink-2)]">
                     {order.customer?.full_name || order.customer?.email || "Guest"} · {ageLabel(order.created_at)}
-                    {order.payment_status !== "paid" && ` · ${order.payment_status}`}
                   </span>
-                  <span className={statusChip(order.status)}>{statusLabel(order.status)}</span>
+                  <span className={failedOnly ? "adm-chip adm-chip-stuck" : statusChip(order.status)}>
+                    {failedOnly ? (order.payment_status === "pending" ? "Unpaid" : "Failed") : statusLabel(order.status)}
+                  </span>
                 </div>
               </Link>
             </div>

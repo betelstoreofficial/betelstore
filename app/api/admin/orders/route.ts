@@ -2,15 +2,18 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyAdmin } from '@/lib/admin-api'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { sendOrderStatusUpdateToUser } from '@/lib/email'
-import { getAdminOrders } from '@/lib/admin-orders'
+import { getAdminOrders, getFailedCheckouts } from '@/lib/admin-orders'
 
 export async function GET(request: NextRequest) {
   const auth = await verifyAdmin()
   if (auth.error) return auth.error
 
   try {
+    const params = new URL(request.url).searchParams
+    if (params.get('failed') === '1') return NextResponse.json(await getFailedCheckouts())
+
     const orders = await getAdminOrders()
-    const status = new URL(request.url).searchParams.get('status')
+    const status = params.get('status')
     return NextResponse.json(status && status !== 'all' ? orders.filter((o) => o.status === status) : orders)
   } catch (error) {
     console.error('Failed to load orders:', error)
