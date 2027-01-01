@@ -31,9 +31,6 @@ export interface AdminOrder {
  * Rows with no captured payment are hidden at creation and are not orders here.
  */
 export async function getAdminOrders(): Promise<AdminOrder[]> {
-  const auth = await verifyAdmin()
-  if (auth.error) return auth.error
-
   const supabase = createAdminClient()
 
   const { data: orders, error } = await supabase
