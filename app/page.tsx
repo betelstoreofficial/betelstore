@@ -450,7 +450,7 @@ export default function LandingPage() {
             {/* Brand */}
             <div>
               <div className="mb-4 flex items-center gap-2">
-                <Image src="/tbs-leaf.png" alt="The Betel Store" width={32} height={32} className="h-8 w-8 rounded-lg object-contain" />
+                <Image src="/tbs-leaf-mark.png" alt="The Betel Store" width={32} height={32} className="h-8 w-8 rounded-lg object-contain" />
                 <span className="font-[family-name:var(--font-heading)] text-lg font-bold text-foreground">
                   Betel Wholesale
                 </span>

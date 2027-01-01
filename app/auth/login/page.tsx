@@ -119,7 +119,7 @@ function LoginForm() {
           </div>
           <div className="flex flex-col items-center">
             <Image
-              src="/tbs-leaf.png"
+              src="/tbs-leaf-mark.png"
               alt="The Betel Store"
               width={48}
               height={48}
