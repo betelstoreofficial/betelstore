@@ -1,9 +1,10 @@
-import { NextResponse } from 'next/server'
+import { NextResponse, after } from 'next/server'
 import { createHmac } from 'crypto'
 import { createClient } from '@/lib/supabase/server'
 import { sendPaymentSuccessToUser, sendOrderConfirmationToUser, sendNewOrderAlertToAdmin } from '@/lib/email'
 import { rateLimit } from '@/lib/rate-limit'
 import { parseDeliveryMode } from '@/lib/delivery-zones'
+import { buildOrderAlert, notifyAdminSubscribers } from '@/lib/push'
 
 interface VerifyBody {
   orderId: string
@@ -81,6 +82,26 @@ export async function POST(request: Request) {
           deliveryPhone: order.delivery_phone,
           deliveryMode: parseDeliveryMode(order.delivery_mode) ?? undefined,
           paymentStatus: 'paid' as const,
+        }
+
+        const paidAlert = buildOrderAlert({
+          orderId: order.id,
+          orderNumber: order.order_number,
+          total: order.total,
+          itemCount: (order.items as unknown[] | null)?.length ?? 0,
+          customerName: user.user_metadata?.full_name || user.user_metadata?.name || null,
+          city: order.delivery_city,
+          paymentStatus: 'paid',
+        })
+        const pushPaidAlert = () => {
+          notifyAdminSubscribers(paidAlert).catch(err =>
+            console.error('Failed to send paid order push:', err),
+          )
+        }
+        try {
+          after(pushPaidAlert)
+        } catch {
+          pushPaidAlert()
         }
 
         sendPaymentSuccessToUser(emailData).catch(err => console.error('Failed to send payment success email:', err))

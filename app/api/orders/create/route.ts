@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server'
+import { NextResponse, after } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { getRazorpay } from '@/lib/razorpay'
 import { rateLimit } from '@/lib/rate-limit'
@@ -7,6 +7,7 @@ import { quantityRules, validQuantity, linePricing } from "@/lib/product-units"
 import { validateDeliveryDetails, type DeliveryDetails } from "@/lib/delivery"
 import { isIndia, parseDeliveryMode, zoneFromPincode, type DeliveryMode } from "@/lib/delivery-zones"
 import { sendNewOrderAlertToAdmin } from '@/lib/email'
+import { buildOrderAlert, notifyAdminSubscribers } from '@/lib/push'
 
 interface OrderItemInput {
   productId: string
@@ -182,6 +183,28 @@ export async function POST(request: Request) {
 
     if (itemsError) {
       console.error('Error creating order items:', itemsError)
+    }
+
+    // Push alert to the owner's phone(s). Scheduled after the response so the
+    // customer's checkout is never held up by the notification.
+    const orderAlert = buildOrderAlert({
+      orderId: order.id,
+      orderNumber: order.order_number,
+      total: order.total,
+      itemCount: itemsJson.length,
+      customerName: user.user_metadata?.full_name || user.user_metadata?.name || null,
+      city: order.delivery_city,
+      paymentStatus: 'pending',
+    })
+    const pushOrderAlert = () => {
+      notifyAdminSubscribers(orderAlert).catch(err =>
+        console.error('Failed to send new order push:', err),
+      )
+    }
+    try {
+      after(pushOrderAlert)
+    } catch {
+      pushOrderAlert()
     }
 
     // Create Razorpay order (amount in paise)

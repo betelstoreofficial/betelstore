@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
+import { OrderAlerts } from "@/components/order-alerts"
 
 interface ActionOrder {
   id: string
@@ -287,6 +288,7 @@ export default function AdminDashboard() {
 
   return (
     <div className="space-y-5">
+      <OrderAlerts variant="banner" />
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 className="font-[family-name:var(--font-heading)] text-2xl font-bold">Dashboard</h2>
