@@ -267,13 +267,19 @@ export default function AdminProductsPage() {
               )}
               <button type="button" onClick={() => openEdit(product)} className="min-w-0 flex-1 text-left">
                 <div className="text-[13px] font-medium leading-tight">{product.name}</div>
-                <div className="mt-0.5 truncate text-[11px] text-[var(--adm-ink-2)]">
+                <div className="mt-0.5 text-[11px] leading-snug text-[var(--adm-ink-2)]">
                   {product.origin} · {product.grade}
-                  {product.tag && product.tag !== "none" ? ` · ${product.tag}` : ""}
                 </div>
-                <div className="mt-0.5 text-[12px] font-semibold tabular-nums">
-                  {"\u20B9"}{product.price_per_100.toLocaleString("en-IN")}
-                  <span className="text-[11px] font-normal text-[var(--adm-ink-2)]"> / {quantityRules(product).rate}</span>
+                <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+                  <span className="text-[12px] font-semibold tabular-nums">
+                    {"\u20B9"}{product.price_per_100.toLocaleString("en-IN")}
+                    <span className="text-[11px] font-normal text-[var(--adm-ink-2)]"> / {quantityRules(product).rate}</span>
+                  </span>
+                  {product.tag && product.tag !== "none" && (
+                    <span className="rounded-full bg-[#edf4ed] px-2 py-0.5 text-[10px] font-medium text-[var(--adm-green)]">
+                      {product.tag}
+                    </span>
+                  )}
                 </div>
               </button>
               <Switch
