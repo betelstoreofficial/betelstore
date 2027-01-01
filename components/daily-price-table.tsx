@@ -37,7 +37,6 @@ export function DailyPriceTable() {
   const savedLabel = lastSaved
     ? new Date(lastSaved).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
     : null
-  const savedToday = lastSaved ? new Date(lastSaved).toDateString() === new Date().toDateString() : false
 
   return (
     <section className="rounded-xl border border-border bg-card p-4 md:p-6">
@@ -48,18 +47,14 @@ export function DailyPriceTable() {
         <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
           {loading ? (
             <Skeleton className="h-3 w-16 inline-block" />
-          ) : savedToday ? (
-            "Updated today"
-          ) : savedLabel ? (
-            `Last updated ${savedLabel}`
           ) : (
-            "Not updated yet"
+            "Today"
           )}
         </span>
       </div>
 
-      {!loading && !error && lastSaved && !savedToday && (
-        <p className="mb-2 text-xs font-medium text-destructive">Rates not updated today.</p>
+      {!loading && !error && savedLabel && (
+        <p className="mb-2 text-xs text-muted-foreground">Rates last changed {savedLabel}.</p>
       )}
       <p className="mb-3 text-xs text-muted-foreground">*Calcutta: per bharti (350-400 leaves). Others: per 100 leaves. Yesterday and change use the same unit.</p>
       <div className="overflow-x-auto">

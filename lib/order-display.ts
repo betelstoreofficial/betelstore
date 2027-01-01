@@ -61,3 +61,9 @@ export function whatsappLink(phone?: string | null, text?: string) {
   const full = digits.length === 10 ? "91" + digits : digits
   return `https://wa.me/${full}${text ? `?text=${encodeURIComponent(text)}` : ""}`
 }
+
+/** Day and month, for compact admin rows. */
+export function shortDate(iso?: string | null) {
+  if (!iso) return "-"
+  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" })
+}
