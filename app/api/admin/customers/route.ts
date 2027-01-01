@@ -15,7 +15,7 @@ export async function GET() {
   const [profilesRes, ordersRes] = await Promise.all([
     supabase
       .from('profiles')
-      .select('id, full_name, business_name, email, phone, gst_number, address, created_at')
+      .select('id, full_name, business_name, email, phone, gst_number, address, city, created_at')
       .order('created_at', { ascending: false }),
     supabase
       .from('orders')
@@ -62,7 +62,9 @@ export async function GET() {
         orders_count: s?.orders_count ?? 0,
         total_spent: s?.total_spent ?? 0,
         last_order_at: s?.last_order_at ?? null,
-        city: s?.city ?? null,
+        // Profile city is the customer's own value; fall back to the latest
+        // order's delivery city for profiles that have not set one yet.
+        city: (p.city && p.city.trim()) || s?.city || null,
       }
     })
     .sort((a, b) => {

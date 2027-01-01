@@ -15,7 +15,7 @@ export async function GET(
   const [profileRes, ordersRes] = await Promise.all([
     supabase
       .from('profiles')
-      .select('id, full_name, business_name, email, phone, gst_number, address, created_at')
+      .select('id, full_name, business_name, email, phone, gst_number, address, city, created_at')
       .eq('id', id)
       .single(),
     supabase

@@ -24,7 +24,7 @@ import { useCart } from "@/lib/cart-context"
 import { useAuth } from "@/lib/auth-context"
 import { createOrder, verifyPayment } from "@/lib/db"
 import { proxyImageUrl } from "@/lib/utils"
-import { getDeliveryInfo, normalizePhone, validateDeliveryDetails, type DeliveryDetails, type DeliveryField } from "@/lib/delivery"
+import { normalizePhone, validateDeliveryDetails, type DeliveryDetails, type DeliveryField } from "@/lib/delivery"
 
 import { packagingDescription, quantityRules, linePricing, validQuantity } from "@/lib/product-units"
 
@@ -82,7 +82,6 @@ export default function CartPage() {
   const { user, loading: authLoading } = useAuth()
   const router = useRouter()
   const [placing, setPlacing] = useState(false)
-  const delivery = getDeliveryInfo()
   const [deleteItemId, setDeleteItemId] = useState<string | null>(null)
   const [showClearConfirm, setShowClearConfirm] = useState(false)
   const [deliveryForm, setDeliveryForm] = useState<DeliveryDetails>({
@@ -413,11 +412,9 @@ export default function CartPage() {
                 <span className="tabular-nums">-{"\u20B9"}{discount.toLocaleString("en-IN")}</span>
               </div>
             )}
-            <div className="flex flex-col gap-1.5 text-muted-foreground">
-              <span>Delivery</span>
-              <span className="font-medium leading-snug text-primary">{delivery.label}</span>
-              <p className="text-xs leading-relaxed text-muted-foreground/70">{delivery.feeNote}</p>
-            </div>
+            <p className="text-muted-foreground">
+              Delivery charges are extra, confirmed with you after the order.
+            </p>
             <Separator />
             <div className="flex justify-between text-base font-bold text-card-foreground">
               <span>Total</span>

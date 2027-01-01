@@ -88,6 +88,7 @@ export default function AccountPage() {
     phone: "",
     gst: "",
     address: "",
+    city: "",
   })
   const [savingProfile, setSavingProfile] = useState(false)
 
@@ -136,6 +137,7 @@ export default function AccountPage() {
       phone: user.user_metadata?.phone || "",
       gst: user.user_metadata?.gst || "",
       address: user.user_metadata?.address || "",
+      city: user.user_metadata?.city || "",
     })
     setSettingsOpen(true)
   }
@@ -152,6 +154,7 @@ export default function AccountPage() {
           phone: profileForm.phone,
           gst: profileForm.gst,
           address: profileForm.address,
+          city: profileForm.city,
         },
       })
 
@@ -166,6 +169,7 @@ export default function AccountPage() {
           phone: profileForm.phone,
           gst_number: profileForm.gst,
           address: profileForm.address,
+          city: profileForm.city,
           updated_at: new Date().toISOString(),
         },
         { onConflict: "id" }
@@ -196,6 +200,7 @@ export default function AccountPage() {
     { icon: Phone, label: "Phone", value: user.user_metadata?.phone || "Not set" },
     { icon: Mail, label: "Email", value: user.email || "Not set" },
     { icon: FileText, label: "GST", value: user.user_metadata?.gst || "Not set" },
+    { icon: MapPin, label: "City", value: user.user_metadata?.city || "Not set" },
     { icon: MapPin, label: "Address", value: user.user_metadata?.address || "Not set" },
     { icon: Calendar, label: "Member Since", value: new Date(user.created_at).toLocaleDateString("en-IN", { month: "long", year: "numeric" }) },
   ]
@@ -402,14 +407,23 @@ export default function AccountPage() {
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="profile_address">Address</Label>
+                <Label htmlFor="profile_city">City</Label>
                 <Input
-                  id="profile_address"
-                  autoComplete="street-address"
-                  value={profileForm.address}
-                  onChange={(e) => setProfileForm({ ...profileForm, address: e.target.value })}
+                  id="profile_city"
+                  autoComplete="address-level2"
+                  value={profileForm.city}
+                  onChange={(e) => setProfileForm({ ...profileForm, city: e.target.value })}
                 />
               </div>
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="profile_address">Address</Label>
+              <Input
+                id="profile_address"
+                autoComplete="street-address"
+                value={profileForm.address}
+                onChange={(e) => setProfileForm({ ...profileForm, address: e.target.value })}
+              />
             </div>
             <p className="text-xs text-muted-foreground">
               Email cannot be changed as it is linked to your Google account.
