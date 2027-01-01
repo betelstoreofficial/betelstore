@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { TrendingUp, TrendingDown, Minus } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Skeleton } from "@/components/ui/skeleton"
 
@@ -30,11 +29,15 @@ export function DailyPriceTable() {
       .finally(() => setLoading(false))
   }, [])
 
-  const dateLabel = new Date().toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  })
+  // The badge shows when the rates were actually saved, not today's date.
+  const lastSaved = rates.reduce<string | null>((latest, row) => {
+    if (!row.updated_at) return latest
+    return !latest || row.updated_at > latest ? row.updated_at : latest
+  }, null)
+  const savedLabel = lastSaved
+    ? new Date(lastSaved).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+    : null
+  const savedToday = lastSaved ? new Date(lastSaved).toDateString() === new Date().toDateString() : false
 
   return (
     <section className="rounded-xl border border-border bg-card p-4 md:p-6">
@@ -43,10 +46,21 @@ export function DailyPriceTable() {
           Daily Mandi Rates
         </h2>
         <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
-          {loading ? <Skeleton className="h-3 w-16 inline-block" /> : dateLabel}
+          {loading ? (
+            <Skeleton className="h-3 w-16 inline-block" />
+          ) : savedToday ? (
+            "Updated today"
+          ) : savedLabel ? (
+            `Last updated ${savedLabel}`
+          ) : (
+            "Not updated yet"
+          )}
         </span>
       </div>
 
+      {!loading && !error && lastSaved && !savedToday && (
+        <p className="mb-2 text-xs font-medium text-destructive">Rates not updated today.</p>
+      )}
       <p className="mb-3 text-xs text-muted-foreground">*Calcutta: per bharti (350-400 leaves). Others: per 100 leaves. Yesterday and change use the same unit.</p>
       <div className="overflow-x-auto">
         <table className="w-full text-sm" role="table">
@@ -96,15 +110,9 @@ export function DailyPriceTable() {
                         row.change === 0 && "bg-secondary text-muted-foreground"
                       )}
                     >
-                      {row.change > 0 ? (
-                        <TrendingUp className="h-3 w-3" />
-                      ) : row.change < 0 ? (
-                        <TrendingDown className="h-3 w-3" />
-                      ) : (
-                        <Minus className="h-3 w-3" />
-                      )}
-                      {row.change > 0 ? "+" : row.change < 0 ? "-" : ""}
-                      {"\u20B9"}{Math.abs(row.change).toLocaleString("en-IN")}
+                      {row.change === 0
+                        ? "No change"
+                        : `${row.change > 0 ? "+" : "-"}\u20B9${Math.abs(row.change).toLocaleString("en-IN")}`}
                     </span>
                   </td>
                 </tr>
