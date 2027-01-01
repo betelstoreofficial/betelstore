@@ -194,8 +194,8 @@ export default function AdminEnquiriesPage() {
             onClick={() => setFilter(s)}
             className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium capitalize transition-colors ${
               filter === s
-                ? "border-primary/30 bg-primary text-primary-foreground"
-                : "border-border bg-background/60 text-muted-foreground hover:bg-accent"
+                ? "border-[var(--adm-green)] bg-[#edf4ed] text-[var(--adm-green)]"
+                : "border-[var(--adm-line)] bg-white text-[var(--adm-ink-2)]"
             }`}
           >
             {s}
@@ -224,7 +224,7 @@ export default function AdminEnquiriesPage() {
                   <div className="truncate text-[11px] text-[var(--adm-ink-2)]">
                     {[e.business, e.destination].filter(Boolean).join(" · ")}
                   </div>
-                  <div className="truncate text-[11px] text-[var(--adm-ink-2)]">
+                  <div className="line-clamp-2 text-[11px] leading-snug text-[var(--adm-ink-2)]">
                     {[e.variety, [e.quantity, e.unit].filter(Boolean).join(" ")].filter(Boolean).join(" · ") || "-"}
                   </div>
                 </button>
