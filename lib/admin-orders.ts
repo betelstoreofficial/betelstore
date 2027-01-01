@@ -65,6 +65,5 @@ export async function getAdminOrders(): Promise<AdminOrder[]> {
   return enriched
 }
 
-export type AdminOrder = Awaited<ReturnType<typeof getAdminOrders>>[number]
 
 
