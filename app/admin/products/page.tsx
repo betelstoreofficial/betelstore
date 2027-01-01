@@ -1,6 +1,7 @@
 "use client"
 
 import { isCalcutta, quantityRules } from "@/lib/product-units"
+import { adminFetch, hasAdmin, initialAdmin } from "@/lib/admin-cache"
 
 import { useEffect, useState, useCallback, useRef } from "react"
 import { Plus, Trash2, Upload, ImageIcon } from "lucide-react"
