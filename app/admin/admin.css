@@ -61,3 +61,15 @@
 /* Horizontal chip rail: scrolls without showing a bar. */
 .admin-app .adm-rail { scrollbar-width: none; }
 .admin-app .adm-rail::-webkit-scrollbar { display: none; }
+
+/* One transition for every admin screen: short, quiet, and off when motion is reduced. */
+@keyframes adm-enter {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.admin-app .adm-main > * {
+  animation: adm-enter 140ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-app .adm-main > * { animation: none; }
+}

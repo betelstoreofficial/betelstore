@@ -239,12 +239,15 @@ export default function ProductsClient({ initialProducts }: { initialProducts: P
                   )}
                 </div>
               </button>
-              <Switch
-                className="shrink-0"
-                checked={product.available}
-                onCheckedChange={() => toggleAvailability(product)}
-                aria-label={`Available: ${product.name}`}
-              />
+              {/* 44px tap target, the switch itself stays small and aligned */}
+              <label className="-m-2 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center">
+                <Switch
+                  className="shrink-0"
+                  checked={product.available}
+                  onCheckedChange={() => toggleAvailability(product)}
+                  aria-label={`Available: ${product.name}`}
+                />
+              </label>
             </div>
           ))}
         </div>

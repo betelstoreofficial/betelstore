@@ -214,7 +214,7 @@ export default function OrdersClient({
                   aria-label={`Select ${order.order_number}`}
                 />
               )}
-              <Link href={`/admin/orders/${order.id}`} className="min-w-0 flex-1">
+              <Link href={`/admin/orders/${order.id}`} prefetch className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="truncate text-[13px] font-semibold">{order.order_number}</span>
                   <span className="shrink-0 text-[13px] font-semibold tabular-nums">{inr(order.total)}</span>

@@ -66,6 +66,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           {sections.map((item) => (
             <div key={item.key} className="mb-0.5">
               <Link
+                prefetch
                 href={item.pages[0].href}
                 className={cn(
                   "flex items-center gap-2 rounded-lg px-2 py-2 text-[13px] font-medium",
@@ -79,6 +80,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                 <div className="mt-0.5 flex flex-col">
                   {item.pages.map((sub) => (
                     <Link
+                      prefetch
                       key={sub.href}
                       href={sub.href}
                       className={cn(
@@ -96,6 +98,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         </nav>
         <div className="border-t border-[var(--adm-line)] px-2 py-2">
           <Link
+            prefetch
             href="/"
             className="flex items-center gap-2 rounded-lg px-2 py-2 text-[13px] font-medium text-[var(--adm-ink-2)] hover:bg-[#f3f5f1]"
           >
@@ -109,6 +112,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-[var(--adm-line)] bg-white/95 px-3 backdrop-blur md:px-6">
           <span className="adm-title flex-1">{page.label}</span>
           <Link
+            prefetch
             href="/"
             aria-label="Back to store"
             className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--adm-ink-2)] md:hidden"
@@ -122,6 +126,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           <div className="flex gap-1 border-b border-[var(--adm-line)] bg-white px-2 py-1.5 md:hidden">
             {section.pages.map((sub) => (
               <Link
+                prefetch
                 key={sub.href}
                 href={sub.href}
                 className={cn(
@@ -141,6 +146,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-[var(--adm-line)] bg-white md:hidden">
         {sections.map((item) => (
           <Link
+            prefetch
             key={item.key}
             href={item.pages[0].href}
             className={cn(
