@@ -266,19 +266,18 @@ export default function AdminProductsPage() {
                 </div>
               )}
               <button type="button" onClick={() => openEdit(product)} className="min-w-0 flex-1 text-left">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="truncate text-[13px] font-medium">{product.name}</span>
-                  <span className="shrink-0 text-[13px] font-semibold tabular-nums">
-                    {"\u20B9"}{product.price_per_100}
-                    <span className="text-[11px] font-normal text-[var(--adm-ink-2)]"> / {quantityRules(product).rate}</span>
-                  </span>
-                </div>
+                <div className="text-[13px] font-medium leading-tight">{product.name}</div>
                 <div className="mt-0.5 truncate text-[11px] text-[var(--adm-ink-2)]">
                   {product.origin} · {product.grade}
                   {product.tag && product.tag !== "none" ? ` · ${product.tag}` : ""}
                 </div>
+                <div className="mt-0.5 text-[12px] font-semibold tabular-nums">
+                  {"\u20B9"}{product.price_per_100}
+                  <span className="text-[11px] font-normal text-[var(--adm-ink-2)]"> / {quantityRules(product).rate}</span>
+                </div>
               </button>
               <Switch
+                className="shrink-0"
                 checked={product.available}
                 onCheckedChange={() => toggleAvailability(product)}
                 aria-label={`Available: ${product.name}`}
