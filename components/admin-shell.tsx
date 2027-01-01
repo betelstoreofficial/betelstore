@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { ClipboardList, Home, Package, Settings, Users } from "lucide-react"
+import { ArrowLeft, ClipboardList, Home, Package, Settings, Store, Users } from "lucide-react"
 import { OrderAlerts } from "@/components/order-alerts"
 import { cn } from "@/lib/utils"
 
@@ -94,11 +94,27 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
             </div>
           ))}
         </nav>
+        <div className="border-t border-[var(--adm-line)] px-2 py-2">
+          <Link
+            href="/"
+            className="flex items-center gap-2 rounded-lg px-2 py-2 text-[13px] font-medium text-[var(--adm-ink-2)] hover:bg-[#f3f5f1]"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to store
+          </Link>
+        </div>
       </aside>
 
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-[var(--adm-line)] bg-white/95 px-3 backdrop-blur md:px-6">
           <span className="adm-title flex-1">{page.label}</span>
+          <Link
+            href="/"
+            aria-label="Back to store"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--adm-ink-2)] md:hidden"
+          >
+            <Store className="h-5 w-5" />
+          </Link>
           <OrderAlerts />
         </header>
 
