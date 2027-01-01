@@ -1,5 +1,6 @@
 import { orderUnit, orderDivisor, orderRateLabel } from "@/lib/product-units"
 import nodemailer from 'nodemailer'
+import { DELIVERY_MODE_INFO, parseDeliveryMode } from '@/lib/delivery-zones'
 
 const transporter = nodemailer.createTransport({
   service: 'gmail',
@@ -32,6 +33,7 @@ interface OrderEmailData {
   deliveryCity?: string
   deliveryPincode?: string
   deliveryPhone?: string
+  deliveryMode?: 'local' | 'transport'
   paymentStatus?: 'pending' | 'paid'
 }
 
@@ -108,6 +110,7 @@ export async function sendOrderConfirmationToUser(data: OrderEmailData): Promise
   const { orderNumber, items, subtotal, discount, total, userEmail, userName } = data
 
   const body = `
+    ${buildDeliveryBlock(data)}
     ${buildItemsTable(items)}
     <div style="background: #f9fafb; border-radius: 8px; padding: 16px; margin-top: 8px;">
       <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
@@ -247,11 +250,18 @@ function buildDeliveryBlock(data: OrderEmailData): string {
     `
   }
 
+  const mode = parseDeliveryMode(data.deliveryMode)
+  const modeLine = mode
+    ? `<p style="margin: 6px 0 0; color: #374151; font-size: 14px;">Mode: ${DELIVERY_MODE_INFO[mode].label}, ${DELIVERY_MODE_INFO[mode].time}</p>`
+    : ''
+
   return `
     <div style="background: #f9fafb; border-radius: 8px; padding: 16px; margin-top: 12px;">
       <p style="margin: 0 0 6px; color: #111827; font-size: 14px; font-weight: 600;">Delivery</p>
       ${lines.map(line => `<p style="margin: 0; color: #374151; font-size: 14px;">${line}</p>`).join('')}
       ${data.deliveryPhone ? `<p style="margin: 6px 0 0; color: #374151; font-size: 14px;">Phone: ${data.deliveryPhone}</p>` : ''}
+      ${modeLine}
+      <p style="margin: 6px 0 0; color: #6b7280; font-size: 13px;">Delivery charges are extra, confirmed with you after the order.</p>
     </div>
   `
 }

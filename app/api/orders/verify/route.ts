@@ -3,6 +3,7 @@ import { createHmac } from 'crypto'
 import { createClient } from '@/lib/supabase/server'
 import { sendPaymentSuccessToUser, sendOrderConfirmationToUser, sendNewOrderAlertToAdmin } from '@/lib/email'
 import { rateLimit } from '@/lib/rate-limit'
+import { parseDeliveryMode } from '@/lib/delivery-zones'
 
 interface VerifyBody {
   orderId: string
@@ -78,6 +79,7 @@ export async function POST(request: Request) {
           deliveryCity: order.delivery_city,
           deliveryPincode: order.delivery_pincode,
           deliveryPhone: order.delivery_phone,
+          deliveryMode: parseDeliveryMode(order.delivery_mode) ?? undefined,
           paymentStatus: 'paid' as const,
         }
 

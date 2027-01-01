@@ -5,6 +5,7 @@ import { rateLimit } from '@/lib/rate-limit'
 
 import { quantityRules, validQuantity, linePricing } from "@/lib/product-units"
 import { validateDeliveryDetails, type DeliveryDetails } from "@/lib/delivery"
+import { isIndia, parseDeliveryMode, zoneFromLocation, type DeliveryMode } from "@/lib/delivery-zones"
 import { sendNewOrderAlertToAdmin } from '@/lib/email'
 
 interface OrderItemInput {
@@ -21,6 +22,8 @@ interface CreateOrderBody {
   discount: number
   total: number
   delivery?: Partial<DeliveryDetails>
+  // What the customer saw in the cart; defaults to the zone the pincode gives.
+  deliveryMode?: string
 }
 
 export async function POST(request: Request) {
@@ -51,6 +54,22 @@ export async function POST(request: Request) {
     if (deliveryError) {
       return NextResponse.json({ error: deliveryError }, { status: 400 })
     }
+
+    // Nothing is orderable from outside India: export orders need freight and
+    // availability confirmed first, so they go through the export enquiry form.
+    if (!isIndia(delivery.value.country)) {
+      return NextResponse.json(
+        {
+          error:
+            'Export orders need a confirmed freight and availability quote. Send an export enquiry and we will confirm both with you first.',
+        },
+        { status: 400 }
+      )
+    }
+
+    // The customer's chosen mode is saved with the order; without a choice the
+    // zone decides.
+    const deliveryMode: DeliveryMode = parseDeliveryMode(body.deliveryMode) ?? zoneFromLocation(delivery.value)
 
     if (!items || items.length === 0) {
       return NextResponse.json({ error: 'No items provided' }, { status: 400 })
@@ -135,6 +154,7 @@ export async function POST(request: Request) {
         delivery_city: delivery.value.city,
         delivery_pincode: delivery.value.pincode,
         delivery_phone: delivery.value.phone,
+        delivery_mode: deliveryMode,
         status: 'pending',
         payment_status: 'pending',
       })
@@ -200,6 +220,7 @@ export async function POST(request: Request) {
       deliveryCity: order.delivery_city,
       deliveryPincode: order.delivery_pincode,
       deliveryPhone: order.delivery_phone,
+      deliveryMode,
       paymentStatus: 'pending',
     }).catch(err => console.error('Failed to send pending order alert email:', err))
 

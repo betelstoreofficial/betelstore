@@ -1,6 +1,12 @@
 "use client"
 
 import { orderUnit, orderDivisor, orderRateLabel } from "@/lib/product-units"
+import {
+  DELIVERY_MODE_INFO,
+  parseDeliveryMode,
+  zoneFromLocation,
+  type DeliveryMode,
+} from "@/lib/delivery-zones"
 
 
 import { useEffect, useState, useCallback } from "react"
@@ -49,6 +55,7 @@ interface OrderCustomer {
   email: string | null
   phone: string | null
   address: string | null
+  city?: string | null
   business_name?: string | null
   gst_number?: string | null
 }
@@ -75,6 +82,7 @@ interface Order {
   delivery_city?: string | null
   delivery_pincode?: string | null
   delivery_phone?: string | null
+  delivery_mode?: string | null
   created_at: string
   updated_at?: string | null
   razorpay_payment_id?: string | null
@@ -188,6 +196,45 @@ function GlassCard({
       </h4>
       {children}
     </section>
+  )
+}
+
+// Which delivery mode an order carries. New orders store it; older ones fall
+// back to their own pincode, then to the customer profile, like the address does.
+function orderDeliveryMode(
+  order: Order,
+): { mode: DeliveryMode; source: "order" | "pincode" | "profile" } | null {
+  const stored = parseDeliveryMode(order.delivery_mode)
+  if (stored) return { mode: stored, source: "order" }
+
+  const pincode = (order.delivery_pincode ?? "").replace(/\D/g, "")
+  if (pincode.length === 6) {
+    return { mode: zoneFromLocation({ pincode }), source: "pincode" }
+  }
+
+  if (order.customer?.city) {
+    return { mode: zoneFromLocation({ city: order.customer.city }), source: "profile" }
+  }
+
+  return null
+}
+
+function DeliveryModeRow({ order }: { order: Order }) {
+  const resolved = orderDeliveryMode(order)
+  if (!resolved) return null
+  const info = DELIVERY_MODE_INFO[resolved.mode]
+
+  return (
+    <FieldRow label="Mode">
+      <span>
+        {info.label}, {info.time}
+      </span>
+      {resolved.source !== "order" && (
+        <span className="ml-1 text-[10px] uppercase tracking-wide text-muted-foreground">
+          {resolved.source === "profile" ? "From profile" : "From pincode"}
+        </span>
+      )}
+    </FieldRow>
   )
 }
 
@@ -600,6 +647,7 @@ export default function AdminOrdersPage() {
                             </a>
                           </FieldRow>
                         )}
+                        <DeliveryModeRow order={selectedOrder} />
                       </dl>
                     </div>
                   ) : (

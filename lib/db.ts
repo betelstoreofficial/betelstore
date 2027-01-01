@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/client'
 import type { DeliveryDetails } from '@/lib/delivery'
+import type { DeliveryMode } from '@/lib/delivery-zones'
 
 function getSupabase() {
   return createClient()
@@ -110,12 +111,13 @@ export async function createOrder(
   subtotal: number,
   discount: number,
   total: number,
-  delivery: DeliveryDetails
+  delivery: DeliveryDetails,
+  deliveryMode: DeliveryMode
 ): Promise<CreateOrderResponse> {
   const res = await fetch('/api/orders/create', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ items, subtotal, discount, total, delivery }),
+    body: JSON.stringify({ items, subtotal, discount, total, delivery, deliveryMode }),
   })
 
   if (!res.ok) {

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect, type ComponentProps } from "react"
-import { Minus, Plus, Trash2, ShoppingCart, ArrowLeft, Leaf, Loader2 } from "lucide-react"
+import { Minus, Plus, Trash2, ShoppingCart, ArrowLeft, Leaf, Loader2, Truck, Check } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -25,6 +25,22 @@ import { useAuth } from "@/lib/auth-context"
 import { createOrder, verifyPayment } from "@/lib/db"
 import { proxyImageUrl } from "@/lib/utils"
 import { normalizePhone, validateDeliveryDetails, type DeliveryDetails, type DeliveryField } from "@/lib/delivery"
+import {
+  DELIVERY_COUNTRIES,
+  DELIVERY_MODE_INFO,
+  DELIVERY_MODES,
+  deliveryModeLine,
+  isIndia,
+  zoneFromLocation,
+  type DeliveryMode,
+} from "@/lib/delivery-zones"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 
 import { packagingDescription, quantityRules, linePricing, validQuantity } from "@/lib/product-units"
 
@@ -89,11 +105,19 @@ export default function CartPage() {
     city: "",
     pincode: "",
     phone: "",
+    country: "India",
   })
   const [deliveryTouched, setDeliveryTouched] = useState<Partial<Record<DeliveryField, boolean>>>({})
+  // The customer's own pick, when they disagree with what the pincode suggests.
+  const [modeOverride, setModeOverride] = useState<DeliveryMode | null>(null)
+  const [showModePicker, setShowModePicker] = useState(false)
 
   const deliveryValidation = validateDeliveryDetails(deliveryForm)
   const deliveryComplete = Object.keys(deliveryValidation.errors).length === 0
+  const outsideIndia = !isIndia(deliveryForm.country)
+  const suggestedMode = zoneFromLocation(deliveryForm)
+  const deliveryMode = modeOverride ?? suggestedMode
+  const pincodeReady = /^\d{6}$/.test(deliveryForm.pincode)
 
   // Prefill what the account already knows, without overwriting anything typed here.
   useEffect(() => {
@@ -151,6 +175,11 @@ export default function CartPage() {
       return
     }
 
+    if (outsideIndia) {
+      toast.info("Export orders need a confirmed freight and availability quote")
+      return
+    }
+
     setPlacing(true)
     try {
       const orderItems = items.map((item) => {
@@ -169,7 +198,8 @@ export default function CartPage() {
         subtotal,
         discount,
         total,
-        deliveryValidation.value
+        deliveryValidation.value,
+        deliveryMode
       )
 
       await loadRazorpayScript()
@@ -412,6 +442,21 @@ export default function CartPage() {
                 <span className="tabular-nums">-{"\u20B9"}{discount.toLocaleString("en-IN")}</span>
               </div>
             )}
+            {!outsideIndia && pincodeReady && (
+              <div className="flex items-start justify-between gap-3">
+                <span className="flex items-start gap-1.5 text-muted-foreground">
+                  <Truck className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  <span>{deliveryModeLine(deliveryMode)}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowModePicker(true)}
+                  className="shrink-0 text-xs font-medium text-primary hover:underline"
+                >
+                  Change
+                </button>
+              </div>
+            )}
             <p className="text-muted-foreground">
               Delivery charges are extra, confirmed with you after the order.
             </p>
@@ -432,6 +477,23 @@ export default function CartPage() {
             <p className="mt-1 text-xs text-muted-foreground">Where should we deliver this order?</p>
 
             <div className="mt-3 flex flex-col gap-3">
+              <div className="grid gap-1.5">
+                <Label htmlFor="delivery-country" className="text-xs">
+                  Country
+                </Label>
+                <select
+                  id="delivery-country"
+                  value={deliveryForm.country}
+                  onChange={(e) => setDeliveryForm({ ...deliveryForm, country: e.target.value })}
+                  className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] md:text-sm"
+                >
+                  {DELIVERY_COUNTRIES.map((country) => (
+                    <option key={country} value={country}>
+                      {country}
+                    </option>
+                  ))}
+                </select>
+              </div>
               <DeliveryInput
                 id="delivery-address"
                 label="Address"
@@ -447,7 +509,10 @@ export default function CartPage() {
                   id="delivery-city"
                   label="City"
                   value={deliveryForm.city}
-                  onChange={(value) => setDeliveryForm({ ...deliveryForm, city: value })}
+                  onChange={(value) => {
+                    setDeliveryForm({ ...deliveryForm, city: value })
+                    setModeOverride(null)
+                  }}
                   onBlur={() => setDeliveryTouched((t) => ({ ...t, city: true }))}
                   error={deliveryError("city")}
                   placeholder="Ahmedabad"
@@ -457,7 +522,10 @@ export default function CartPage() {
                   id="delivery-pincode"
                   label="Pincode"
                   value={deliveryForm.pincode}
-                  onChange={(value) => setDeliveryForm({ ...deliveryForm, pincode: value })}
+                  onChange={(value) => {
+                    setDeliveryForm({ ...deliveryForm, pincode: value })
+                    setModeOverride(null)
+                  }}
                   onBlur={() => setDeliveryTouched((t) => ({ ...t, pincode: true }))}
                   error={deliveryError("pincode")}
                   placeholder="380001"
@@ -489,26 +557,43 @@ export default function CartPage() {
             )}
           </div>
 
-          <Button
-            className="mt-5 w-full shadow-lg shadow-primary/20"
-            size="lg"
-            onClick={handlePlaceOrder}
-            disabled={placing || !deliveryComplete}
-          >
-            {placing ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Placing Order...
-              </>
-            ) : (
-              "Place Order"
-            )}
-          </Button>
+          {outsideIndia ? (
+            <div className="mt-5 rounded-xl border border-amber-300 bg-amber-50 p-3.5">
+              <p className="text-sm font-semibold text-amber-900">
+                Export orders need a confirmed freight and availability quote.
+              </p>
+              <p className="mt-1 text-xs text-amber-800">
+                We ship outside India by air cargo. Send an export enquiry and we will confirm freight,
+                packing and availability with you first.
+              </p>
+              <Button asChild size="sm" className="mt-3 w-full">
+                <Link href="/export">Send an export enquiry</Link>
+              </Button>
+            </div>
+          ) : (
+            <>
+              <Button
+                className="mt-5 w-full shadow-lg shadow-primary/20"
+                size="lg"
+                onClick={handlePlaceOrder}
+                disabled={placing || !deliveryComplete}
+              >
+                {placing ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Placing Order...
+                  </>
+                ) : (
+                  "Place Order"
+                )}
+              </Button>
 
-          {!deliveryComplete && (
-            <p className="mt-2 text-center text-xs text-muted-foreground">
-              Add your delivery details to pay.
-            </p>
+              {!deliveryComplete && (
+                <p className="mt-2 text-center text-xs text-muted-foreground">
+                  Add your delivery details to pay.
+                </p>
+              )}
+            </>
           )}
 
           <Button variant="ghost" className="mt-2 w-full" asChild>
@@ -537,6 +622,44 @@ export default function CartPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Delivery mode picker */}
+      <Dialog open={showModePicker} onOpenChange={setShowModePicker}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Delivery mode</DialogTitle>
+            <DialogDescription>
+              We picked this from your pincode. Change it if it is wrong.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-2">
+            {DELIVERY_MODES.map((mode) => {
+              const info = DELIVERY_MODE_INFO[mode]
+              const active = deliveryMode === mode
+              return (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => {
+                    setModeOverride(mode)
+                    setShowModePicker(false)
+                  }}
+                  className={
+                    "flex items-start justify-between gap-3 rounded-lg border p-3 text-left transition-colors " +
+                    (active ? "border-primary bg-primary/5" : "border-border hover:bg-secondary")
+                  }
+                >
+                  <span>
+                    <span className="block text-sm font-medium text-card-foreground">{info.label}</span>
+                    <span className="block text-xs text-muted-foreground">{info.time}</span>
+                  </span>
+                  {active && <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />}
+                </button>
+              )
+            })}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={!!deleteItemId} onOpenChange={(open) => !open && setDeleteItemId(null)}>
