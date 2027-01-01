@@ -11,5 +11,5 @@ export default async function Page() {
 
   // Rendered on the server so the first paint already has this screen's data.
   const data = await getAdminSiteSettings()
-  return <SettingsClient initialSettings={data} />
+  return <SettingsClient initialSettings={data as Parameters<typeof SettingsClient>[0]["initialSettings"]} />
 }

@@ -118,11 +118,11 @@ function FieldRow({ label, children }: { label: string; children: React.ReactNod
   )
 }
 
-export default function CustomersClient({ initialCustomers }: { initialCustomers: AdminCustomer[] }) {
+export default function CustomersClient({ initialCustomers }: { initialCustomers: CustomerRow[] }) {
   const CUSTOMERS_URL = "/api/admin/customers"
   const [customers, setCustomers] = useState<CustomerRow[]>(() => {
     seedAdmin(CUSTOMERS_URL, initialCustomers)
-    return initialCustomers as unknown as CustomerRow[]
+    return initialCustomers
   })
   const [loading, setLoading] = useState(false)
   const [query, setQuery] = useState("")

@@ -11,5 +11,5 @@ export default async function Page() {
 
   // Rendered on the server so the first paint already has this screen's data.
   const data = await getAdminProducts()
-  return <ProductsClient initialProducts={data} />
+  return <ProductsClient initialProducts={data as Parameters<typeof ProductsClient>[0]["initialProducts"]} />
 }

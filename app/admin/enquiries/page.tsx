@@ -11,5 +11,5 @@ export default async function Page() {
 
   // Rendered on the server so the first paint already has this screen's data.
   const data = await getAdminEnquiries()
-  return <EnquiriesClient initialEnquiries={data} />
+  return <EnquiriesClient initialEnquiries={data as Parameters<typeof EnquiriesClient>[0]["initialEnquiries"]} />
 }

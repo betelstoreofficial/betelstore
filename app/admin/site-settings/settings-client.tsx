@@ -23,11 +23,11 @@ interface SiteSettings {
   updated_at: string
 }
 
-export default function SettingsClient({ initialSettings }: { initialSettings: AdminSiteSettings }) {
+export default function SettingsClient({ initialSettings }: { initialSettings: SiteSettings | null }) {
   const SETTINGS_URL = "/api/admin/site-settings"
   const [settings, setSettings] = useState<SiteSettings | null>(() => {
     seedAdmin(SETTINGS_URL, initialSettings)
-    return initialSettings as unknown as SiteSettings | null
+    return initialSettings
   })
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)

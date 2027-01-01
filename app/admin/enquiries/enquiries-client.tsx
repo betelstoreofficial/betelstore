@@ -106,11 +106,11 @@ function FieldRow({ label, children }: { label: string; children: React.ReactNod
   )
 }
 
-export default function EnquiriesClient({ initialEnquiries }: { initialEnquiries: AdminEnquiry[] }) {
+export default function EnquiriesClient({ initialEnquiries }: { initialEnquiries: Enquiry[] }) {
   const ENQUIRIES_URL = "/api/admin/enquiries"
   const [enquiries, setEnquiries] = useState<Enquiry[]>(() => {
     seedAdmin(ENQUIRIES_URL, initialEnquiries)
-    return initialEnquiries as unknown as Enquiry[]
+    return initialEnquiries
   })
   const [loading, setLoading] = useState(false)
   const [refreshing, setRefreshing] = useState(false)

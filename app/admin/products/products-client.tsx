@@ -72,11 +72,11 @@ const emptyProduct: Omit<Product, "id"> = {
 const grades = ["Premium A+", "Premium A", "Grade A", "Grade B+", "Grade B"]
 const tags = ["", "Best Seller", "Premium", "New Arrival"]
 
-export default function ProductsClient({ initialProducts }: { initialProducts: AdminProduct[] }) {
+export default function ProductsClient({ initialProducts }: { initialProducts: Product[] }) {
   const PRODUCTS_URL = "/api/admin/products"
   const [products, setProducts] = useState<Product[]>(() => {
     seedAdmin(PRODUCTS_URL, initialProducts)
-    return initialProducts as unknown as Product[]
+    return initialProducts
   })
   const [loading, setLoading] = useState(false)
   const [dialogOpen, setDialogOpen] = useState(false)
