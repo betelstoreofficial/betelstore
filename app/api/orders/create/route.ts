@@ -1,4 +1,4 @@
-import { NextResponse, after } from 'next/server'
+import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { getRazorpay } from '@/lib/razorpay'
 import { rateLimit } from '@/lib/rate-limit'
@@ -7,7 +7,7 @@ import { quantityRules, validQuantity, linePricing } from "@/lib/product-units"
 import { validateDeliveryDetails, type DeliveryDetails } from "@/lib/delivery"
 import { isIndia, parseDeliveryMode, zoneFromPincode, type DeliveryMode } from "@/lib/delivery-zones"
 import { sendNewOrderAlertToAdmin } from '@/lib/email'
-import { buildOrderAlert, notifyAdminSubscribers } from '@/lib/push'
+import { buildOrderAlert, notifyAdminSubscribersWithin } from '@/lib/push'
 
 interface OrderItemInput {
   productId: string
@@ -196,16 +196,7 @@ export async function POST(request: Request) {
       city: order.delivery_city,
       paymentStatus: 'pending',
     })
-    const pushOrderAlert = () => {
-      notifyAdminSubscribers(orderAlert).catch(err =>
-        console.error('Failed to send new order push:', err),
-      )
-    }
-    try {
-      after(pushOrderAlert)
-    } catch {
-      pushOrderAlert()
-    }
+    await notifyAdminSubscribersWithin(orderAlert)
 
     // Create Razorpay order (amount in paise)
     let razorpayOrder

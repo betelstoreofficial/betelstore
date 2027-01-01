@@ -169,6 +169,20 @@ export async function notifyAdminSubscribers(
   return result
 }
 
+/** Send an alert, waiting at most `timeoutMs` so a slow push service never stalls checkout. */
+export async function notifyAdminSubscribersWithin(
+  payload: PushPayload,
+  timeoutMs = 4000,
+): Promise<{ sent: number; removed: number; failed: number } | null> {
+  const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs))
+  try {
+    return await Promise.race([notifyAdminSubscribers(payload), timeout])
+  } catch (error) {
+    console.error('push: notify failed', error)
+    return null
+  }
+}
+
 export function buildOrderAlert(input: {
   orderId: string
   orderNumber: string | null
