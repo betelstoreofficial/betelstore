@@ -354,6 +354,14 @@ export default function AdminDashboard() {
                   {inr(weekTotal)} total
                 </p>
               </div>
+              {!loading && weekTotal === 0 ? (
+                <div className="flex items-center gap-3 py-1">
+                  <div className="h-px flex-1 bg-border" />
+                  <span className="shrink-0 text-xs text-muted-foreground">
+                    No paid orders in the last 7 days
+                  </span>
+                </div>
+              ) : (
               <div className="flex h-24 items-end gap-2">
                 {loading
                   ? Array.from({ length: 7 }).map((_, i) => (
@@ -381,8 +389,6 @@ export default function AdminDashboard() {
                       </div>
                     ))}
               </div>
-              {!loading && weekTotal === 0 && (
-                <p className="mt-2 text-xs text-muted-foreground">No paid orders in the last 7 days.</p>
               )}
             </div>
 
