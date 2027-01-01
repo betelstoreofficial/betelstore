@@ -484,29 +484,19 @@ export default function LandingPage() {
               </ul>
             </div>
 
-            {/* Contact and hours, one block, no icons */}
+            {/* Contact and hours in one block, no icons, no extra heading */}
             <div className="md:col-span-2">
-              <div className="grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
-                <div>
-                  <h3 className="mb-1 text-[12px] font-semibold text-foreground">Contact</h3>
-                  <div className="space-y-0.5 text-[12px] leading-5 text-muted-foreground">
-                    <a href={`tel:${settings.phone.replace(/\s/g, '')}`} className="block transition-colors hover:text-foreground">
-                      {settings.phone}
-                    </a>
-                    <a href={`mailto:${settings.email}`} className="block break-all transition-colors hover:text-foreground">
-                      {settings.email}
-                    </a>
-                    <p>{settings.address}</p>
-                  </div>
-                </div>
-
-                <div>
-                  <h3 className="mb-1 text-[12px] font-semibold text-foreground">Business Hours</h3>
-                  <div className="space-y-0.5 text-[12px] leading-5 text-muted-foreground">
-                    <p>{settings.business_hours_weekday}</p>
-                    <p>{settings.business_hours_weekend}</p>
-                  </div>
-                </div>
+              <h3 className="mb-1 text-[12px] font-semibold text-foreground">Contact</h3>
+              <div className="grid grid-cols-1 gap-x-8 gap-y-0.5 text-[12px] leading-5 text-muted-foreground sm:grid-cols-2">
+                <a href={`tel:${settings.phone.replace(/\s/g, '')}`} className="block transition-colors hover:text-foreground">
+                  {settings.phone}
+                </a>
+                <a href={`mailto:${settings.email}`} className="block break-all transition-colors hover:text-foreground">
+                  {settings.email}
+                </a>
+                <p className="sm:col-span-2">{settings.address}</p>
+                <p>{settings.business_hours_weekday}</p>
+                <p>{settings.business_hours_weekend}</p>
               </div>
             </div>
           </div>
