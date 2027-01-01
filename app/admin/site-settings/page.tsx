@@ -1,7 +1,10 @@
 "use client"
 
 import { useEffect, useState, useCallback } from "react"
+import Link from "next/link"
 import { Save } from "lucide-react"
+import { OrderAlerts } from "@/components/order-alerts"
+import { useAuth } from "@/lib/auth-context"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -23,6 +26,7 @@ export default function AdminSiteSettingsPage() {
   const [settings, setSettings] = useState<SiteSettings | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const { user, signOut } = useAuth()
 
   const fetchSettings = useCallback(() => {
     setLoading(true)
@@ -98,21 +102,20 @@ export default function AdminSiteSettingsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-muted-foreground">
-            Manage contact details displayed on the landing page.
-          </p>
-        </div>
-        <Button onClick={handleSave} disabled={saving} size="sm">
-          <Save className="mr-1 h-4 w-4" />
-          {saving ? "Saving..." : "Save"}
-        </Button>
-      </div>
+    <div className="space-y-3">
+      <OrderAlerts variant="banner" />
 
-      <div className="rounded-lg border bg-card p-6">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <section className="rounded-xl border border-[var(--adm-line)] bg-white p-3.5">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <h3 className="text-[11px] font-semibold uppercase tracking-wide text-[var(--adm-ink-2)]">
+            Store contact and hours
+          </h3>
+          <Button onClick={handleSave} disabled={saving} size="sm">
+            <Save className="mr-1 h-4 w-4" />
+            {saving ? "Saving..." : "Save"}
+          </Button>
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="phone">Phone Number</Label>
             <Input
@@ -174,10 +177,24 @@ export default function AdminSiteSettingsPage() {
             />
           </div>
         </div>
-      </div>
+      </section>
+
+      <section className="rounded-xl border border-[var(--adm-line)] bg-white p-3.5">
+        <h3 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--adm-ink-2)]">Account</h3>
+        <div className="flex items-center justify-between gap-2 py-1">
+          <span className="truncate text-[13px]">{user?.email ?? "Signed in"}</span>
+          <span className="shrink-0 text-[11px] text-[var(--adm-ink-2)]">Signed in</span>
+        </div>
+        <div className="mt-1 flex items-center justify-between gap-2 border-t border-[var(--adm-line)] pt-2">
+          <Link href="/" className="text-[12px] text-[var(--adm-ink-2)]">Back to store</Link>
+          <Button variant="ghost" size="sm" className="text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => signOut()}>
+            Sign out
+          </Button>
+        </div>
+      </section>
 
       {settings.updated_at && (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-[11px] text-[var(--adm-ink-2)]">
           Last updated:{" "}
           {new Date(settings.updated_at).toLocaleDateString("en-IN", {
             day: "numeric",
