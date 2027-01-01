@@ -1,0 +1,58 @@
+/* Admin theme: one surface, one card, one spacing scale, fixed status colours. */
+
+.admin-app {
+  --radius: 0.75rem;
+  --adm-surface: #f6f7f4;
+  --adm-line: #e5e8e1;
+  --adm-ink: #14201a;
+  --adm-ink-2: #5c6b60;
+  --adm-green: #1b5e20;
+  --adm-status-new: #b45309;
+  --adm-status-packing: #1d4ed8;
+  --adm-status-done: #1b5e20;
+  --adm-status-cancelled: #6b7280;
+  background: var(--adm-surface);
+  color: var(--adm-ink);
+  font-family: var(--font-sans);
+}
+
+.adm-title {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* One card language, compact. */
+.admin-app [data-slot="card"] {
+  gap: 12px;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-radius: 12px;
+  border-color: var(--adm-line);
+  box-shadow: none;
+}
+.admin-app [data-slot="card-header"] { padding: 14px 14px 0; gap: 4px; }
+.admin-app [data-slot="card-content"] { padding: 14px; }
+.admin-app [data-slot="card-footer"] { padding: 0 14px 14px; }
+
+/* Status chips, one meaning each. */
+.adm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.adm-chip-new { color: var(--adm-status-new); background: #fdf6ec; }
+.adm-chip-packing { color: var(--adm-status-packing); background: #eef2fd; }
+.adm-chip-done { color: var(--adm-status-done); background: #edf4ed; }
+.adm-chip-cancelled { color: var(--adm-status-cancelled); background: #f2f3f2; }
+
+@media (max-width: 767px) {
+  .admin-app .adm-main { padding-bottom: 84px; }
+}

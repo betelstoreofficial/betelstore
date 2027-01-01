@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next"
 import AdminShell from "@/components/admin-shell"
+import "./admin.css"
 
 export const metadata: Metadata = {
   title: "Betel Admin",

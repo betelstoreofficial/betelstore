@@ -178,12 +178,9 @@ export default function AdminEnquiriesPage() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-[family-name:var(--font-heading)] text-2xl font-bold">
-            Export Enquiries
-          </h2>
           <p className="text-xs text-muted-foreground">
             {loading
               ? "Loading enquiries..."

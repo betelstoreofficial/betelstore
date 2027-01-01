@@ -243,9 +243,8 @@ export default function AdminProductsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="font-[family-name:var(--font-heading)] text-2xl font-bold">Products</h2>
+    <div className="space-y-4">
+      <div className="flex items-center justify-end">
         <Button onClick={openCreate} size="sm">
           <Plus className="mr-1 h-4 w-4" />
           Add Product

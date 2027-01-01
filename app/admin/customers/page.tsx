@@ -175,10 +175,9 @@ export default function AdminCustomersPage() {
   const withOrders = customers.filter((c) => c.orders_count > 0).length
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-[family-name:var(--font-heading)] text-2xl font-bold">Customers</h2>
           <p className="text-xs text-muted-foreground">
             {loading
               ? "Loading customers..."

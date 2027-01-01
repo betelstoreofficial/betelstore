@@ -2,114 +2,141 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { LayoutDashboard, Package, ClipboardList, TrendingUp, ArrowLeft, Leaf, Settings, Users, Inbox } from "lucide-react"
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarHeader,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuButton,
-  SidebarProvider,
-  SidebarInset,
-  SidebarTrigger,
-} from "@/components/ui/sidebar"
-import { Separator } from "@/components/ui/separator"
+import { ClipboardList, Home, Package, Settings, Users } from "lucide-react"
 import { OrderAlerts } from "@/components/order-alerts"
+import { cn } from "@/lib/utils"
 
-const sidebarItems = [
-  { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/admin/products", label: "Products", icon: Package },
-  { href: "/admin/orders", label: "Orders", icon: ClipboardList },
-  { href: "/admin/customers", label: "Customers", icon: Users },
-  { href: "/admin/enquiries", label: "Export Enquiries", icon: Inbox },
-  { href: "/admin/mandi-rates", label: "Mandi Rates", icon: TrendingUp },
-  { href: "/admin/site-settings", label: "Settings", icon: Settings },
+type Section = {
+  key: string
+  label: string
+  icon: typeof Home
+  pages: { href: string; label: string }[]
+}
+
+const sections: Section[] = [
+  { key: "home", label: "Home", icon: Home, pages: [{ href: "/admin", label: "Home" }] },
+  { key: "orders", label: "Orders", icon: ClipboardList, pages: [{ href: "/admin/orders", label: "Orders" }] },
+  {
+    key: "catalogue",
+    label: "Catalogue",
+    icon: Package,
+    pages: [
+      { href: "/admin/products", label: "Products" },
+      { href: "/admin/mandi-rates", label: "Daily rates" },
+    ],
+  },
+  {
+    key: "people",
+    label: "People",
+    icon: Users,
+    pages: [
+      { href: "/admin/customers", label: "Customers" },
+      { href: "/admin/enquiries", label: "Enquiries" },
+    ],
+  },
+  { key: "settings", label: "Settings", icon: Settings, pages: [{ href: "/admin/site-settings", label: "Settings" }] },
 ]
 
-const pageTitles: Record<string, string> = {
-  "/admin": "Dashboard",
-  "/admin/products": "Products",
-  "/admin/orders": "Orders",
-  "/admin/customers": "Customers",
-  "/admin/enquiries": "Export Enquiries",
-  "/admin/mandi-rates": "Mandi Rates",
-  "/admin/site-settings": "Settings",
+function isPage(pathname: string, href: string) {
+  return href === "/admin" ? pathname === "/admin" : pathname.startsWith(href)
+}
+
+function current(pathname: string) {
+  for (const section of sections) {
+    const page = section.pages.find((item) => isPage(pathname, item.href))
+    if (page) return { section, page }
+  }
+  return { section: sections[0], page: sections[0].pages[0] }
 }
 
 export default function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
-  const pageTitle = pageTitles[pathname] || "Admin Panel"
+  const { section, page } = current(pathname)
 
   return (
-    <SidebarProvider>
-      <Sidebar>
-        <SidebarHeader>
-          <div className="flex items-center gap-2 px-2 py-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
-              <Leaf className="h-4 w-4 text-primary-foreground" />
-            </div>
-            <div className="flex flex-col">
-              <span className="font-[family-name:var(--font-heading)] text-sm font-bold">Betel Admin</span>
-              <span className="text-[10px] text-muted-foreground">Management Panel</span>
-            </div>
-          </div>
-        </SidebarHeader>
-        <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupLabel>Navigation</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {sidebarItems.map((item) => {
-                  const isActive =
-                    item.href === "/admin"
-                      ? pathname === "/admin"
-                      : pathname.startsWith(item.href)
-                  return (
-                    <SidebarMenuItem key={item.href}>
-                      <SidebarMenuButton asChild isActive={isActive} tooltip={item.label}>
-                        <Link href={item.href}>
-                          <item.icon className="h-4 w-4" />
-                          <span>{item.label}</span>
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  )
-                })}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        </SidebarContent>
-        <SidebarFooter>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Back to Store">
-                <Link href="/">
-                  <ArrowLeft className="h-4 w-4" />
-                  <span>Back to Store</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarFooter>
-      </Sidebar>
-      <SidebarInset>
-        <header className="flex h-14 items-center gap-2 border-b px-4">
-          <SidebarTrigger />
-          <Separator orientation="vertical" className="h-4" />
-          <h1 className="font-[family-name:var(--font-heading)] text-sm font-semibold">{pageTitle}</h1>
-          <div className="ml-auto flex items-center gap-1">
-            <OrderAlerts />
-          </div>
-        </header>
-        <div className="flex-1 overflow-auto p-4 md:p-6">
-          {children}
+    <div className="admin-app min-h-screen md:flex">
+      <aside className="hidden shrink-0 border-r border-[var(--adm-line)] bg-white md:flex md:w-52 md:flex-col">
+        <div className="flex items-center gap-2 px-3 py-4">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--adm-green)] text-[11px] font-bold text-white">
+            B
+          </span>
+          <span className="adm-title">Betel Admin</span>
         </div>
-      </SidebarInset>
-    </SidebarProvider>
+        <nav className="flex-1 px-2 pb-4">
+          {sections.map((item) => (
+            <div key={item.key} className="mb-0.5">
+              <Link
+                href={item.pages[0].href}
+                className={cn(
+                  "flex items-center gap-2 rounded-lg px-2 py-2 text-[13px] font-medium",
+                  item.key === section.key ? "bg-[#edf4ed] text-[var(--adm-green)]" : "text-[var(--adm-ink-2)] hover:bg-[#f3f5f1]",
+                )}
+              >
+                <item.icon className="h-4 w-4" />
+                {item.label}
+              </Link>
+              {item.pages.length > 1 && (
+                <div className="mt-0.5 flex flex-col">
+                  {item.pages.map((sub) => (
+                    <Link
+                      key={sub.href}
+                      href={sub.href}
+                      className={cn(
+                        "rounded-md py-1 pl-8 pr-2 text-[12px]",
+                        isPage(pathname, sub.href) ? "font-semibold text-[var(--adm-ink)]" : "text-[var(--adm-ink-2)]",
+                      )}
+                    >
+                      {sub.label}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </nav>
+      </aside>
+
+      <div className="flex min-h-screen flex-1 flex-col">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-[var(--adm-line)] bg-white/95 px-3 backdrop-blur md:px-6">
+          <span className="adm-title flex-1">{page.label}</span>
+          <OrderAlerts />
+        </header>
+
+        {section.pages.length > 1 && (
+          <div className="flex gap-1 border-b border-[var(--adm-line)] bg-white px-2 py-1.5 md:hidden">
+            {section.pages.map((sub) => (
+              <Link
+                key={sub.href}
+                href={sub.href}
+                className={cn(
+                  "flex-1 rounded-lg py-2 text-center text-[12px] font-medium",
+                  isPage(pathname, sub.href) ? "bg-[#edf4ed] text-[var(--adm-green)]" : "text-[var(--adm-ink-2)]",
+                )}
+              >
+                {sub.label}
+              </Link>
+            ))}
+          </div>
+        )}
+
+        <main className="adm-main flex-1 px-3 py-3 md:px-6 md:py-5">{children}</main>
+      </div>
+
+      <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-[var(--adm-line)] bg-white md:hidden">
+        {sections.map((item) => (
+          <Link
+            key={item.key}
+            href={item.pages[0].href}
+            className={cn(
+              "flex flex-1 flex-col items-center justify-center gap-0.5 py-2",
+              item.key === section.key ? "text-[var(--adm-green)]" : "text-[var(--adm-ink-2)]",
+            )}
+          >
+            <item.icon className="h-5 w-5" />
+            <span className="text-[10px] font-medium">{item.label}</span>
+          </Link>
+        ))}
+      </nav>
+    </div>
   )
 }

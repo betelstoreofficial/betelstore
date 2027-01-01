@@ -72,7 +72,7 @@ export default function AdminSiteSettingsPage() {
 
   if (loading) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-4">
         <div>
           <Skeleton className="h-8 w-48" />
           <Skeleton className="mt-2 h-4 w-72" />
@@ -101,7 +101,6 @@ export default function AdminSiteSettingsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="font-[family-name:var(--font-heading)] text-2xl font-bold">Site Settings</h2>
           <p className="text-sm text-muted-foreground">
             Manage contact details displayed on the landing page.
           </p>

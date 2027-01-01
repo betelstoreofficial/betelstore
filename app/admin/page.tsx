@@ -287,11 +287,10 @@ export default function AdminDashboard() {
   const weekTotal = last7.reduce((sum, d) => sum + d.revenue, 0)
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <OrderAlerts variant="banner" />
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 className="font-[family-name:var(--font-heading)] text-2xl font-bold">Dashboard</h2>
           <p className="text-xs text-muted-foreground">
             Live from orders{stats ? ` · updated ${new Date(stats.generated_at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}` : ""}
           </p>

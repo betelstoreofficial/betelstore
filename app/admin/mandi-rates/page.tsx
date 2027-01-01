@@ -92,10 +92,9 @@ export default function AdminMandiRatesPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="font-[family-name:var(--font-heading)] text-2xl font-bold">Mandi Rates</h2>
           <p className="text-sm text-muted-foreground">
             Update today&apos;s prices. Yesterday&apos;s price will be set automatically.
           </p>
