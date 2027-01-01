@@ -55,7 +55,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
 
   return (
     <div className="admin-app min-h-screen md:flex">
-      <aside className="hidden shrink-0 border-r border-[var(--adm-line)] bg-white md:flex md:w-52 md:flex-col">
+      <aside className="hidden shrink-0 border-r border-[var(--adm-line)] bg-white md:sticky md:top-0 md:flex md:h-screen md:w-52 md:flex-col md:overflow-y-auto">
         <div className="flex items-center gap-2 px-3 py-4">
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--adm-green)] text-[11px] font-bold text-white">
             B
