@@ -158,6 +158,10 @@ export async function POST(request: Request) {
         delivery_mode: deliveryMode,
         status: 'pending',
         payment_status: 'pending',
+        // A row with no captured payment is not an order: it stays out of every
+        // admin list and count until the verify route marks it paid. The row is
+        // kept for debugging and is closed automatically after 24 hours.
+        admin_hidden: true,
       })
       .select()
       .single()

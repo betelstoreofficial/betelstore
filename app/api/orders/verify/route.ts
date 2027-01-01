@@ -49,6 +49,8 @@ export async function POST(request: Request) {
           status: 'processing',
           payment_status: 'paid',
           razorpay_payment_id,
+          // Payment captured: this is a real order now, so it appears in the admin.
+          admin_hidden: false,
         })
         .eq('id', orderId)
         .eq('user_id', user.id)
