@@ -119,7 +119,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           </div>
         )}
 
-        <main className="adm-main flex-1 px-3 py-3 md:px-6 md:py-5">{children}</main>
+        <main className="adm-main min-w-0 flex-1 px-3 py-3 md:px-6 md:py-5">{children}</main>
       </div>
 
       <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-[var(--adm-line)] bg-white md:hidden">
