@@ -141,7 +141,7 @@ export default function AdminOrdersPage() {
         />
       </div>
 
-      <div className="-mx-3 flex gap-1.5 overflow-x-auto px-3 pb-1">
+      <div className="adm-rail -mx-3 flex gap-1.5 overflow-x-auto px-3 pb-1">
         {STATUS_TABS.map((tab) => (
           <button key={tab.key} type="button" onClick={() => setStatus(tab.key)} className={chip(status === tab.key)}>
             {tab.label}

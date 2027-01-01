@@ -27,8 +27,8 @@ export default function AdminOrderPage() {
 
   return (
     <div className="space-y-3">
-      <Link href="/admin/orders" className="inline-flex items-center gap-1 text-[12px] text-[var(--adm-ink-2)]">
-        <ArrowLeft className="h-3.5 w-3.5" /> Orders
+      <Link href="/admin/orders" aria-label="Back to orders" className="inline-flex items-center text-[var(--adm-ink-2)]">
+        <ArrowLeft className="h-4 w-4" />
       </Link>
       {error && <p className="text-[13px] text-[var(--adm-ink-2)]">{error}</p>}
       {!error && !order && <Skeleton className="h-40 w-full rounded-xl" />}

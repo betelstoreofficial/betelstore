@@ -56,3 +56,7 @@
 @media (max-width: 767px) {
   .admin-app .adm-main { padding-bottom: 84px; }
 }
+
+/* Horizontal chip rail: scrolls without showing a bar. */
+.admin-app .adm-rail { scrollbar-width: none; }
+.admin-app .adm-rail::-webkit-scrollbar { display: none; }
