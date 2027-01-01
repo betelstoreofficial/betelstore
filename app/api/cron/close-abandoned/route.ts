@@ -12,9 +12,11 @@ import { createAdminClient } from '@/lib/supabase/admin'
  * Runs from the Vercel cron in vercel.json. A manual call needs the same bearer.
  */
 export async function GET(request: Request) {
+  // Only Vercel's scheduler (or a caller holding the secret) may run this.
   const secret = process.env.CRON_SECRET
-  const auth = request.headers.get('authorization')
-  if (secret && auth !== `Bearer ${secret}`) {
+  const isScheduler = Boolean(request.headers.get('x-vercel-cron'))
+  const hasSecret = Boolean(secret) && request.headers.get('authorization') === `Bearer ${secret}`
+  if (!isScheduler && !hasSecret) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
