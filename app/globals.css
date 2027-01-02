@@ -158,6 +158,13 @@
       min-height: 44px;
       min-width: 44px;
     }
+    /* A switch draws its own 32 by 18.4 track and gets its 44px tap area from the
+       label around it. The touch-target floor would otherwise stretch the track
+       into a solid circle and leave only the thumb showing. */
+    button[data-slot="switch"] {
+      min-height: 0;
+      min-width: 0;
+    }
   }
 }
 

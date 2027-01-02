@@ -239,10 +239,9 @@ export default function ProductsClient({ initialProducts }: { initialProducts: P
                   )}
                 </div>
               </button>
-              {/* 44px tap target, the switch itself stays small and aligned */}
+              {/* 44px tap area on the label; the switch keeps its own track size */}
               <label className="-m-2 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center">
                 <Switch
-                  className="shrink-0"
                   checked={product.available}
                   onCheckedChange={() => toggleAvailability(product)}
                   aria-label={`Available: ${product.name}`}

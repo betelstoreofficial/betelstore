@@ -54,8 +54,27 @@
 .adm-chip-cancelled { color: var(--adm-status-cancelled); background: #f2f3f2; }
 .adm-chip-stuck { color: #b91c1c; background: #fdecec; }
 
+/* Phone bottom nav: the bar's surface runs to the screen edge, the controls sit above
+   the iPhone home indicator instead of under it. */
+.admin-app .adm-bottom-nav {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Switches keep their own geometry: the track is a 32 by 18.4 pill whatever box it sits in,
+   so a 44px tap area around it can never stretch the track into a circle. */
+.admin-app [data-slot="switch"] {
+  width: 2rem;
+  height: 1.15rem;
+  flex: 0 0 auto;
+  align-self: center;
+}
+.admin-app [data-slot="switch-thumb"] {
+  width: 1rem;
+  height: 1rem;
+}
+
 @media (max-width: 767px) {
-  .admin-app .adm-main { padding-bottom: 84px; }
+  .admin-app .adm-main { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* Horizontal chip rail: scrolls without showing a bar. */

@@ -143,19 +143,19 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         <main className="adm-main min-w-0 flex-1 px-3 py-3 md:px-6 md:py-5">{children}</main>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-[var(--adm-line)] bg-white md:hidden">
+      <nav className="adm-bottom-nav fixed inset-x-0 bottom-0 z-20 flex border-t border-[var(--adm-line)] bg-white md:hidden">
         {sections.map((item) => (
           <Link
             prefetch
             key={item.key}
             href={item.pages[0].href}
             className={cn(
-              "flex flex-1 flex-col items-center justify-center gap-0.5 py-2",
+              "flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 pt-2 pb-1.5",
               item.key === section.key ? "text-[var(--adm-green)]" : "text-[var(--adm-ink-2)]",
             )}
           >
             <item.icon className="h-5 w-5" />
-            <span className="text-[10px] font-medium">{item.label}</span>
+            <span className="text-[10px] font-medium leading-none">{item.label}</span>
           </Link>
         ))}
       </nav>
