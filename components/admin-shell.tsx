@@ -123,19 +123,20 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         </header>
 
         {section.pages.length > 1 && (
-          <div className="flex gap-1 border-b border-[var(--adm-line)] bg-white px-2 py-1.5 md:hidden">
+          <div className="flex border-b border-[var(--adm-line)] bg-white px-2 py-1.5 md:hidden">
             {section.pages.map((sub) => (
-              <Link
-                prefetch
-                key={sub.href}
-                href={sub.href}
-                className={cn(
-                  "flex-1 rounded-lg py-2 text-center text-[12px] font-medium",
-                  isPage(pathname, sub.href) ? "bg-[#edf4ed] text-[var(--adm-green)]" : "text-[var(--adm-ink-2)]",
-                )}
-              >
-                {sub.label}
-              </Link>
+              <div key={sub.href} className="min-w-0 flex-1 px-1">
+                <Link
+                  prefetch
+                  href={sub.href}
+                  className={cn(
+                    "block w-full rounded-lg py-2 text-center text-[12px] font-medium",
+                    isPage(pathname, sub.href) ? "bg-[#edf4ed] text-[var(--adm-green)]" : "text-[var(--adm-ink-2)]",
+                  )}
+                >
+                  {sub.label}
+                </Link>
+              </div>
             ))}
           </div>
         )}
