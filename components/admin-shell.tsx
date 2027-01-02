@@ -130,7 +130,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                   prefetch
                   href={sub.href}
                   className={cn(
-                    "block w-full rounded-lg py-2 text-center text-[12px] font-medium",
+                    "flex min-h-[44px] w-full items-center justify-center rounded-lg text-center text-[12px] font-medium",
                     isPage(pathname, sub.href) ? "bg-[#edf4ed] text-[var(--adm-green)]" : "text-[var(--adm-ink-2)]",
                   )}
                 >
